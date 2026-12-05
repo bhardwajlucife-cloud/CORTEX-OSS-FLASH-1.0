@@ -1,0 +1,1534 @@
+\documentclass[10pt,letterpaper]{article}
+
+% Strictly pre-installed standard TeX Live packages only (18 packages)
+\usepackage[letterpaper,left=0.86in,right=0.86in,top=0.88in,bottom=0.88in,headheight=19pt,headsep=18pt,footskip=24pt]{geometry}
+\usepackage[sc]{mathpazo}
+\usepackage[scaled=0.90]{helvet}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{amsthm}
+\usepackage{mathtools}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{fancyhdr}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\usepackage{hyperref}
+
+% Standard TikZ libraries and PGFPlots compatibility
+\usetikzlibrary{arrows.meta,positioning,fit,calc,shapes.geometric,backgrounds}
+\pgfplotsset{compat=1.18}
+
+% =============================================================================
+% Color Palette (Deep Academic Slate / Cobalt / Teal / Amber / Coral)
+% =============================================================================
+\definecolor{cortexNavy}{RGB}{20,42,76}
+\definecolor{cortexBlue}{RGB}{37,99,175}
+\definecolor{cortexTeal}{RGB}{15,138,128}
+\definecolor{cortexAmber}{RGB}{196,122,18}
+\definecolor{cortexCoral}{RGB}{188,66,62}
+\definecolor{cortexPurple}{RGB}{114,76,166}
+\definecolor{cortexSlate}{RGB}{71,85,105}
+\definecolor{cortexLightSlate}{RGB}{148,163,184}
+\definecolor{cortexBg}{RGB}{244,247,251}
+\definecolor{cortexWarnBg}{RGB}{254,248,236}
+\definecolor{cortexWarnBorder}{RGB}{217,155,38}
+\definecolor{cortexBorder}{RGB}{196,210,228}
+\definecolor{cortexTealBg}{RGB}{236,248,246}
+\definecolor{cortexBlueBg}{RGB}{236,243,252}
+\definecolor{cortexCoralBg}{RGB}{253,240,239}
+
+% Hyperref setup
+\hypersetup{
+  colorlinks=true,
+  linkcolor=cortexBlue,
+  citecolor=cortexBlue,
+  urlcolor=cortexBlue,
+  pdftitle={Cortex-OSS-Flash-1.0: An 11.67B Dual-Axis Sparse, Reversible Looped Language Model with 170M Active Dense Parameters},
+  pdfauthor={PRATYUSH BHARDWAJ},
+  pdfsubject={Cortex Intelligence Technical Report}
+}
+
+% =============================================================================
+% Layout, Typography, and Kernel Section Styling (no titlesec/enumitem)
+% =============================================================================
+\linespread{1.05}
+\setlength{\parskip}{5pt plus 1.5pt minus 1pt}
+\setlength{\parindent}{0pt}
+\setlength{\tabcolsep}{5pt}
+\renewcommand{\arraystretch}{1.16}
+
+\makeatletter
+\renewcommand{\section}{%
+  \@startsection{section}{1}{\z@}%
+  {-16pt plus -4pt minus -2pt}%
+  {7pt plus 2pt}%
+  {\sffamily\bfseries\large\color{cortexNavy}}%
+}
+\renewcommand{\subsection}{%
+  \@startsection{subsection}{2}{\z@}%
+  {-12pt plus -3pt minus -1pt}%
+  {4.5pt plus 1.5pt}%
+  {\sffamily\bfseries\normalsize\color{cortexNavy}}%
+}
+\renewcommand{\subsubsection}{%
+  \@startsection{subsubsection}{3}{\z@}%
+  {-9pt plus -2pt minus -1pt}%
+  {3pt plus 1pt}%
+  {\sffamily\bfseries\small\color{cortexSlate}}%
+}
+\makeatother
+
+% Compact caption styling
+\captionsetup{
+  font={small,sf},
+  labelfont={bf,color=cortexNavy},
+  textfont={color=cortexSlate},
+  skip=6pt
+}
+\captionsetup[sub]{
+  font={footnotesize,sf},
+  labelfont={bf,color=cortexNavy},
+  skip=4pt
+}
+
+% Fancy headers & footers
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\footnotesize\color{cortexSlate}\textbf{Cortex-OSS-Flash-1.0} \;\textbar\; Technical Report}
+\fancyhead[R]{\sffamily\footnotesize\color{cortexSlate}Cortex Intelligence \;(December 2026)}
+\fancyfoot[C]{\sffamily\footnotesize\color{cortexSlate}\thepage}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{cortexBorder}\leaders\hrule height \headrulewidth\hfill}}
+\renewcommand{\footrulewidth}{0pt}
+
+\fancypagestyle{firstpage}{
+  \fancyhf{}
+  \fancyfoot[C]{\sffamily\footnotesize\color{cortexSlate}\thepage}
+  \renewcommand{\headrulewidth}{0pt}
+}
+
+% Theorem / Proposition environments
+\theoremstyle{plain}
+\newtheorem{proposition}{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+% Lightweight callout macros (no tcolorbox)
+\newcommand{\statusbox}[1]{%
+  \vspace{5pt}\noindent{\setlength{\fboxsep}{6.5pt}%
+  \fcolorbox{cortexWarnBorder}{cortexWarnBg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+      \vspace{3pt}\sffamily\footnotesize\color{cortexNavy}%
+      \textbf{\color{cortexAmber}ACTIVE PRETRAINING STATUS NOTICE:}\;#1%
+      \vspace{2pt}%
+    }%
+  }}\vspace{5pt}%
+}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{5pt}\noindent{\setlength{\fboxsep}{6.5pt}%
+  \fcolorbox{cortexBorder}{cortexBg}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+      \vspace{3pt}\small%
+      {\sffamily\bfseries\color{cortexNavy}#1:}\;#2%
+      \vspace{2pt}%
+    }%
+  }}\vspace{5pt}%
+}
+
+% Custom column types for tabularx
+\newcolumntype{L}{>{\raggedright\arraybackslash}X}
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
+
+% Math helpers
+\DeclareMathOperator{\RMSNorm}{RMSNorm}
+\DeclareMathOperator{\SiLU}{SiLU}
+\DeclareMathOperator{\softmax}{softmax}
+\DeclareMathOperator{\logsumexp}{logsumexp}
+\DeclareMathOperator{\sg}{sg}
+\DeclareMathOperator{\mean}{mean}
+\newcommand{\R}{\mathbb{R}}
+
+% =============================================================================
+\begin{document}
+\thispagestyle{firstpage}
+
+% =============================================================================
+% arXiv-Style Preprint Title Header
+% =============================================================================
+\noindent{\color{cortexNavy}\rule{\linewidth}{2.2pt}}
+\vspace{4pt}
+
+\noindent
+{\sffamily\scriptsize\bfseries\color{cortexBlue}PREPRINT \;--\; CORTEX INTELLIGENCE TECHNICAL REPORT}%
+\hfill%
+{\sffamily\scriptsize\color{cortexSlate}December 5, 2026}
+
+\vspace{10pt}
+\begin{center}
+  {\sffamily\bfseries\fontsize{15.4}{20.0}\selectfont\color{cortexNavy}%
+    Cortex-OSS-Flash-1.0: An 11.67B Dual-Axis Sparse,\\
+    Reversible Looped Language Model with 170M Active Dense Parameters\par}
+  \vspace{11pt}
+  {\sffamily\bfseries\normalsize\color{cortexNavy}PRATYUSH BHARDWAJ\par}
+  \vspace{2pt}
+  {\sffamily\small\color{cortexSlate}Cortex Intelligence\par}
+  \vspace{5pt}
+  {\sffamily\footnotesize\color{cortexSlate}Repository: \url{https://huggingface.co/Cortex-Intelligence/Cortex-OSS-Flash-1.0}\par}
+\end{center}
+\vspace{6pt}
+
+% Abstract Box
+\noindent{\setlength{\fboxsep}{9pt}%
+\fcolorbox{cortexBorder}{cortexBg}{%
+  \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+    \vspace{5pt}
+    \begin{center}
+      {\sffamily\bfseries\small\color{cortexNavy}ABSTRACT}
+    \end{center}
+    \vspace{-3pt}
+    \small
+    We present \textbf{Cortex-OSS-Flash-1.0}, a ${\sim}11.67\text{B}$-parameter language model that decouples factual memory capacity from active computational cost by combining \emph{dual-axis conditional sparse memory} with a \emph{weight-tied reversible looped reasoning core}. Only ${\sim}170\text{M}$ parameters ($1.5\%$) reside in the dense active backbone, while $11.50\text{B}$ parameters ($98.5\%$) sit in two complementary conditional memory tables: a $1.50\text{B}$-parameter \textbf{Engram} $N$-gram lookup table ($11.72\text{M}$ rows $\times 128$) for static local phrase retrieval, and a $10.00\text{B}$-parameter \textbf{UltraMemV2} product-key memory ($19.53\text{M}$ rows $\times 512$) queried via Tucker-Decomposed Query-Key Retrieval (TDQKR) with auxiliary-loss-free bias balancing and fused into the residual stream through an exact zero-order-hold orthogonal injection operator (\textbf{OrthoInj + ZOH}). The dense backbone pairs a $2{,}048$-wide reversible dual-stream topology ($D_{\text{stream}}=1{,}024$) with sinusoidal FiLM loop conditioning, a step-RMS contraction gate, sandwich RMSNorm, a 4-tap local sliding-window Gated DeltaNet (\textbf{SWGDN2-G1}), and hybrid sliding-window attention ($W=256$) merged online with persistent memory slots (\textbf{HiSA + MoLA}, $M=16$). During Stage~1 pretraining, the core executes stochastic shared-weight loops $K \in \{3,4,5,7\}$ ($10.00\text{L}$ mean effective depth, $\text{TBPTT}=2$) trained jointly under next-token prediction, un-detached \textbf{ECHO-1} causal self-recursion ($t+2$ on $12.5\%$ of each batch), a mid-loop exit probe, and a depth-monotonicity hinge using \textbf{NorMuon} on 29 dense 2D matrices and FP32 AdamW elsewhere. At mean $10\text{L}$, the model requires just $1.013\text{ GFLOPs/token}$. Through targeted kernel engineering on a single NVIDIA B300 SXM6 AC GPU, we scale training throughput from ${\sim}296\text{k}$ to $496{,}611\text{ tok/s}$ profiled ($504{,}311\text{ tok/s}$ peak, ${\sim}490\text{k}$ live average)---$1.47\times$ faster than a $4\times$ A100-80GB cluster ($338{,}850\text{ tok/s}$ median) at ${\sim}\$0.63$ per billion tokens. On early Stage~1 constant-peak-LR checkpoints (${\le}8.13\text{B}$ tokens, $3.9\%$ of the $200\text{B}$ budget), doubling test-time depth from $8\text{L}$ to $16\text{L}$ cuts perplexity across all four multi-domain suites (up to $-15.0\%$ on LAMBADA-OpenAI and $-7.8\%$ on GSM8K) and improves 6 of 8 full-split zero-shot benchmarks.
+
+    \vspace{5pt}
+    \noindent{\setlength{\fboxsep}{5.5pt}\fcolorbox{cortexWarnBorder}{cortexWarnBg}{%
+      \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
+        \vspace{2pt}\sffamily\footnotesize\color{cortexNavy}%
+        \textbf{\color{cortexAmber}Status Note:} Model is currently in active Stage~1 pretraining phase; final pretrained model weights, tokenizer, architecture code, and optimization recipes will be fully open-sourced soon.%
+        \vspace{1.5pt}%
+      }%
+    }}
+    \vspace{2pt}
+  }%
+}}
+
+\vspace{7pt}
+% Key metrics highlight bar
+\noindent
+\begin{tabularx}{\linewidth}{CCCCC}
+  \toprule
+  {\sffamily\bfseries\large\color{cortexNavy}11.67B} &
+  {\sffamily\bfseries\large\color{cortexBlue}170M (1.5\%)} &
+  {\sffamily\bfseries\large\color{cortexTeal}1.013} &
+  {\sffamily\bfseries\large\color{cortexAmber}496.6k tok/s} &
+  {\sffamily\bfseries\large\color{cortexNavy}${\sim}$\$0.63 / 1B} \\[-2pt]
+  {\sffamily\scriptsize\color{cortexSlate}Total Parameters} &
+  {\sffamily\scriptsize\color{cortexSlate}Active Dense Backbone} &
+  {\sffamily\scriptsize\color{cortexSlate}GFLOPs / Token (10L)} &
+  {\sffamily\scriptsize\color{cortexSlate}1$\times$ B300 v4 Profiled} &
+  {\sffamily\scriptsize\color{cortexSlate}Spot Training Cost} \\
+  \bottomrule
+\end{tabularx}
+\vspace{4pt}
+
+% =============================================================================
+\section{Introduction}
+% =============================================================================
+
+Scaling dense autoregressive Transformers tightly couples two fundamentally distinct capabilities: (i) storing high-cardinality world knowledge and lexical patterns, and (ii) executing multi-step contextual reasoning. Increasing dense width or depth to enlarge factual capacity inflates per-token FLOPs and activation memory proportionally, creating severe training and inference bottlenecks. Recent literature suggests separating these roles along two orthogonal axes. First, conditional sparse memory architectures such as Engram~\cite{cheng2026engram} and UltraMem / UltraMemV2~\cite{huang2025ultramem,huang2025ultramemv2} expand total parameter counts by orders of magnitude through $O(1)$ lookup or factorized product-key retrieval while holding active compute nearly constant. Second, looped latent-reasoning language models such as Ouro~\cite{zhu2025ouro} increase effective reasoning depth without adding unique weights by iterating a shared core across $K$ recurrent steps, enabling adaptive test-time compute allocation.
+
+\textbf{Cortex-OSS-Flash-1.0} unifies both paradigms in a single compact, reversible architecture engineered for single-node, single-GPU frontier throughput. Of its ${\sim}11.67\text{B}$ total parameters, $98.5\%$ ($11.50\text{B}$) reside in sparse conditional memory split across local $N$-gram retrieval (Engram, $1.50\text{B}$) and global semantic slot retrieval (UltraMemV2, $10.00\text{B}$), leaving only ${\sim}170\text{M}$ active dense parameters ($1.5\%$) inside a reversible dual-stream reasoning backbone ($D_{\text{total}}=2{,}048$, split into two $D_{\text{stream}}=1{,}024$ streams). To ensure stable latent recursion across varying loop counts and clean test-time depth extrapolation, we introduce FiLM sinusoidal loop conditioning, a bounded step-RMS contraction gate with explicit contraction regularization, sandwich RMSNorm on the residual update, and an exact analytical orthogonal injection primitive (\textbf{OrthoInj + ZOH}) that replaces rather than blindly accumulates projected memory components.
+
+To strengthen multi-step lookahead without throwing away auxiliary prediction parameters, we pair standard next-token prediction ($t+1$) with \textbf{ECHO} causal self-recursion~\cite{zhou2026echo}, reusing the final coda block and tied embedding matrix to predict $t+2$ from an un-detached sub-batch slice ($12.5\%$ of each batch in Stage~1). Optimization is carried out with \textbf{NorMuon}~\cite{li2025normuon} featuring cautious weight decay across all 29 dense 2D weight matrices alongside FP32 AdamW for 1D/norm/router/embedding parameters and scaled learning rates for sparse tables, under a Warmup-Stable-Decay (WSD) schedule~\cite{hu2024minicpm}.
+
+Table~\ref{tab:glance} summarizes the core specification; our main technical contributions in this Stage~1 report are:
+\begin{itemize}
+  \setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item \textbf{Dual-Axis Sparse + Reversible Looped Architecture:} A unified $11.67\text{B}$ architecture pairing $170\text{M}$ dense active weights ($1.013\text{ GFLOPs/tok}$ at mean $10\text{L}$, $\text{TBPTT}=2$) with $1.50\text{B}$ Engram and $10.00\text{B}$ UltraMemV2 memories, SWGDN2-G1 (4-tap local SWA + Gated DeltaNet~\cite{yang2025gdn}), and HiSA ($W=256$) with exact online MoLA log-sum-exp memory merging ($M=16$).
+  \item \textbf{Exact Orthogonal Memory Injection (\texttt{OrthoInj + ZOH}):} Closed-form forward and backward formulations guaranteeing orthogonal component replacement inside residual streams, backed by a 1{,}024-CTA fused backward kernel.
+  \item \textbf{Single-GPU NVIDIA B300 Systems Stack:} Full kernel optimization ladder raising $1\times$ B300 SXM6 AC throughput from ${\sim}296\text{k}$ to $496{,}611\text{ tok/s}$ profiled ($504{,}311\text{ tok/s}$ peak, ${\sim}490\text{k}$ live average)---surpassing a $4\times$ A100-80GB cluster by $1.47\times$ with $120.4\text{ GiB}$ of HBM3e headroom at $B=256$---together with a controlled BF16 vs.\ FP8 rowwise vs.\ MXFP8 GEMM shootout.
+  \item \textbf{Early Stage~1 Depth-Scaling Evidence:} Validation loss trajectories from $0.92\text{B}$ to $8.13\text{B}$ tokens ($8\text{L}$, $16\text{L}$, and extrapolated $24\text{L}$) and full-split multi-domain PPL and zero-shot benchmarks at $7.86\text{B}$ tokens ($3.9\%$ of the $200\text{B}$ budget) demonstrating consistent $8\text{L}\to 16\text{L}$ gains prior to learning-rate decay.
+\end{itemize}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{At-a-glance architectural and pretraining specification of \textbf{Cortex-OSS-Flash-1.0}.}
+  \label{tab:glance}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{@{}lLlL@{}}
+    \toprule
+    \textbf{Property} & \textbf{Value} & \textbf{Property} & \textbf{Value} \\
+    \midrule
+    Total parameters & ${\sim}11.67\text{B}$ & Active dense parameters & ${\sim}170\text{M}$ ($1.5\%$) \\
+    Sparse memory total & $11.50\text{B}$ ($98.5\%$) & Per-token FLOPs ($10\text{L}$) & $1.013\text{ GFLOPs/tok}$ \\
+    Engram table & $1.50\text{B}$ ($8 \times 1{,}464{,}844 \times 128$) & UltraMemV2 table & $10.00\text{B}$ ($2 \times 3{,}125^2 \times 512$) \\
+    Hidden width $D_{\text{total}}$ & $2{,}048$ (paired $x_1, x_2$) & Stream width $D_{\text{stream}}$ & $1{,}024$ per stream \\
+    Vocab / canonical & $49{,}152$ / $35{,}574$ ($-27.6\%$) & Embedding width $D_{\text{vocab}}$ & $1{,}024$ (tied \texttt{tok\_emb}) \\
+    FFN hidden width & $2{,}688$ (SwiGLU) & Attention head dim & $64$ \\
+    HiSA window $W$ & $256$ tokens & MoLA memory slots $M$ & $16$ slots / head \\
+    Stage~1 loop $K$ & $\{3,4,5,7\}$, $\mathbb{E}[K]=4.00$ & Mean effective depth & $10.00\text{L}$ ($\text{TBPTT}=2$) \\
+    Global batch / seq len & $256 \times 1{,}024 = 262{,}144$ tok & Total / Stage~1 budget & $200\text{B}$ / $110\text{B}$ tokens \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% =============================================================================
+\section{Model Architecture}
+% =============================================================================
+
+\subsection{Macro Topology and Reversible Dual-Stream Core}
+\label{sec:macro}
+
+Input token IDs drawn from a $49{,}152$-token vocabulary ($35{,}574$ canonical tokens, a $-27.6\%$ canonical compression) are embedded via a tied embedding table \texttt{tok\_emb.weight} of dimension $D_{\text{vocab}}=1{,}024$ and passed through a three-stage macro topology (Figure~\ref{fig:macro-arch}):
+\[
+  \text{Input} \;\longrightarrow\; \textbf{Prelude} \;\longrightarrow\; \textbf{Weight-Tied Reversible Reasoning Core}\;(\times K\text{ loops}) \;\longrightarrow\; \textbf{Coda}\;(T_L = \texttt{coda[-1]}).
+\]
+Rather than maintaining a single monolithic hidden state, the model operates on a reversible dual-stream pair $(x_1, x_2) \in \R^{D_{\text{stream}}} \times \R^{D_{\text{stream}}}$ with $D_{\text{stream}}=1{,}024$ and total combined width $D_{\text{total}}=2{,}048$. During Stage~1 pretraining, the number of shared iterations $K$ is sampled stochastically per step from $(3, 4, 5, 7)$ with probabilities $(0.38, 0.34, 0.23, 0.05)$, yielding $\mathbb{E}[K]=4.00$ shared iterations and a mean effective depth of $10.00\text{L}$. Gradients through the shared core are bounded via truncated backpropagation through time with window $\text{TBPTT}=2$, keeping activation memory low while preserving multi-step latent iteration signals.
+
+\paragraph{FiLM Loop Conditioning.}
+Because the reasoning core reuses identical weights across every loop iteration $k \in \{1,\dots,K\}$, each iteration must distinguish its relative phase in the reasoning trajectory. We inject sinusoidal phase embeddings spanning $2\pi$ paired with bounded $0.25\tanh(\cdot)$ amplitude gating to produce per-stream scale and shift vectors $(s_1^{(k)}, b_1^{(k)}, s_2^{(k)}, b_2^{(k)})$:
+\begin{equation}
+  \tilde{x}_1 = x_1 \odot (1 + s_1) + b_1, \qquad
+  \tilde{x}_2 = x_2 \odot (1 + s_2) + b_2.
+  \label{eq:film}
+\end{equation}
+Bounding the multiplicative modulation with $0.25\tanh(\cdot)$ preserves gradient conditioning at early iterations and prevents uncontrolled norm drift when extrapolating $K$ beyond training horizons (e.g., to $16\text{L}$ or $24\text{L}$).
+
+\paragraph{Step-RMS Contraction Gate.}
+To stabilize deep latent fixed-point dynamics across recurrent loops, we monitor the per-token step-RMS update magnitude between consecutive iterations of the primary stream:
+\begin{equation}
+  r_t^{(k)} = \sqrt{\mean_{d}\Bigl(x_{1,t,d}^{(k)} - x_{1,t,d}^{(k-1)}\Bigr)^2}, \qquad
+  c_g = 0.65 + 0.35\tanh\!\left(\frac{r_t^{(k)}}{0.05}\right) \in [0.65,\, 1.00].
+  \label{eq:contraction}
+\end{equation}
+When consecutive iterations exhibit small deltas ($r_t^{(k)} \to 0$), the gate smoothly contracts updates toward $0.65$, dampening oscillatory noise around settled latent representations; when representations are still actively evolving, $c_g \to 1.00$ preserves full step capacity. An auxiliary contraction regularizer with coefficient $0.01$ further encourages convergent loop trajectories.
+
+\paragraph{Sandwich RMSNorm on Reversible FFN Residual.}
+Inside each reversible coupling update, after producing the sequence-mixed stream $\tilde{y}_1$, the complementary stream is updated through a SwiGLU feed-forward network $F_{\text{ffn}}$ with intermediate dimension $\text{FFN\_HIDDEN}=2{,}688$, learnable scaling $\gamma_2$, and a post-residual sandwich $\RMSNorm$:
+\begin{equation}
+  y_2 = \RMSNorm\!\Bigl(\tilde{x}_2 + \gamma_2 \cdot F_{\text{ffn}}(\tilde{y}_1)\Bigr).
+  \label{eq:sandwich}
+\end{equation}
+This bounds stream variance across repeated compositions without collapsing directional information encoded by FiLM modulation and orthogonal memory injection.
+
+% -----------------------------------------------------------------------------
+% FIGURE 1: TikZ Macro Reversible Looped Architecture + ECHO
+% -----------------------------------------------------------------------------
+\begin{figure}[!htbp]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    font=\sffamily,
+    >=Stealth,
+    blk/.style={draw=cortexNavy, line width=0.8pt, rounded corners=3pt, fill=white,
+      align=center, font=\sffamily\scriptsize, inner sep=4pt, minimum height=0.82cm},
+    coreblk/.style={draw=cortexBlue, line width=0.85pt, rounded corners=3pt, fill=cortexBlueBg,
+      align=center, font=\sffamily\scriptsize, inner sep=4pt, minimum height=0.78cm},
+    memblk/.style={draw=cortexTeal, line width=0.85pt, rounded corners=3pt, fill=cortexTealBg,
+      align=center, font=\sffamily\scriptsize, inner sep=3.5pt, minimum height=0.72cm},
+    echoblk/.style={draw=cortexAmber, line width=0.85pt, rounded corners=3pt, fill=cortexWarnBg,
+      align=center, font=\sffamily\scriptsize, inner sep=3.5pt, minimum height=0.74cm},
+    opnode/.style={draw=cortexNavy, line width=0.75pt, circle, fill=white,
+      inner sep=1.2pt, minimum size=0.44cm, font=\sffamily\scriptsize\bfseries},
+    pill/.style={draw=cortexSlate, line width=0.6pt, rounded corners=2pt, fill=cortexBg,
+      font=\sffamily\tiny, inner sep=2.5pt, align=center},
+    flow/.style={->, line width=0.9pt, color=cortexNavy},
+    mflow/.style={->, line width=0.85pt, color=cortexTeal, densely dashed},
+    eflow/.style={->, line width=0.85pt, color=cortexAmber},
+    lflow/.style={->, line width=0.95pt, color=cortexBlue, rounded corners=4pt}
+  ]
+
+  % --- Background frame for Reversible Reasoning Core ---
+  \coordinate (coreSW) at (4.15,-0.55);
+  \coordinate (coreNE) at (10.75,3.55);
+  \draw[draw=cortexBlue, line width=1.0pt, dashed, rounded corners=5pt, fill=cortexBg!75]
+    (coreSW) rectangle (coreNE);
+  \node[anchor=north west, font=\sffamily\scriptsize\bfseries, color=cortexBlue]
+    at (4.28,3.47) {Weight-Tied Reversible Reasoning Core};
+  \node[anchor=north east, font=\sffamily\tiny, color=cortexSlate]
+    at (10.62,3.45) {$K \in \{3,4,5,7\}$, $\mathbb{E}[K]{=}4.00$ \;\textbar\; TBPTT$=2$};
+
+  % --- Input & Engram ---
+  \node[blk, minimum width=1.65cm, minimum height=0.95cm, fill=cortexBg] (emb) at (0.95,1.50)
+    {\textbf{Token Emb.}\\\texttt{tok\_emb.weight}\\{\tiny $V{=}49{,}152$, $D{=}1024$}};
+  \node[memblk, minimum width=1.95cm] (engram) at (0.95,-1.25)
+    {\textbf{Engram (1.50B)}\\{\tiny $8{\times}1.46\text{M}{\times}128$}\\{\tiny DWConv1d($k{=}4$)+SiLU}};
+
+  % --- Prelude ---
+  \node[blk, minimum width=1.35cm, minimum height=1.10cm, fill=cortexBlueBg!55] (pre) at (3.00,1.50)
+    {\textbf{Prelude}\\{\tiny Dual-stream}\\{\tiny split $(x_1,x_2)$}};
+
+  % --- Reversible Core internals ---
+  % Top rail (x1 stream)
+  \node[pill, minimum width=0.98cm] (film1) at (4.95,2.62) {\textbf{FiLM}\\{\tiny $s_1,b_1$}};
+  \node[opnode] (add1) at (6.20,2.62) {$+$};
+  \node[pill, minimum width=0.98cm] (cg) at (9.95,2.62) {\textbf{Gate $c_g$}\\{\tiny step-RMS}};
+
+  % Bottom rail (x2 stream)
+  \node[pill, minimum width=0.98cm] (film2) at (4.95,0.32) {\textbf{FiLM}\\{\tiny $s_2,b_2$}};
+  \node[opnode] (add2) at (8.55,0.32) {$+$};
+  \node[pill, minimum width=1.14cm] (snorm) at (9.95,0.32) {\textbf{Sandwich}\\{\tiny RMSNorm}};
+
+  % Middle coupling blocks
+  \node[coreblk, minimum width=1.92cm] (mix) at (6.20,1.47)
+    {\textbf{SWGDN2-G1}\\[-1pt]\textbf{HiSA + MoLA}\\{\tiny $W{=}256$, $M{=}16$}};
+  \node[coreblk, minimum width=1.72cm] (ffn) at (8.55,1.47)
+    {\textbf{SwiGLU FFN}\\{\tiny $H_{\text{ffn}}{=}2{,}688$}\\{\tiny scale $\gamma_2$}};
+
+  % External sparse UltraMemV2 & mid-loop probe
+  \node[memblk, minimum width=2.55cm] (umem) at (5.95,-1.25)
+    {\textbf{UltraMemV2 (10.00B)}\\{\tiny $H{=}2{\times}3125^2{\times}512$ \textbar{} TDQKR}\\{\tiny OrthoInj + ZOH fusion}};
+  \node[echoblk, minimum width=2.35cm, draw=cortexPurple, fill=cortexBg] (rmid) at (9.20,-1.25)
+    {\textbf{\color{cortexPurple}Mid-Loop Exit Probe}\\{\tiny \texttt{rmid\_loss} (32 seqs)}\\{\tiny Hinge margin $+0.01$}};
+
+  % --- Coda ---
+  \node[blk, minimum width=1.42cm, minimum height=1.22cm, fill=cortexBlueBg!55] (coda) at (12.05,1.50)
+    {\textbf{Coda}\\{\tiny Final block:}\\{\tiny $T_L{=}\texttt{coda[-1]}$}};
+
+  % --- NTP & ECHO Heads ---
+  \node[blk, minimum width=2.25cm, minimum height=0.88cm, fill=cortexBg] (ntp) at (14.80,2.52)
+    {\textbf{NTP LM Head ($t{+}1$)}\\{\tiny Tied \texttt{tok\_emb.weight}}\\{\tiny $\mathcal{L}_{\text{lm}}$ (256 seqs)}};
+  \node[echoblk, minimum width=2.25cm, minimum height=0.96cm] (echo) at (14.80,0.42)
+    {\textbf{ECHO-1 Head ($t{+}2$)}\\{\tiny Reuses \texttt{coda[-1]} + tied emb.}\\{\tiny \texttt{b\_echo}$=32$ (12.5\%), no detach}};
+
+  % --- Clean coordinate junctions ---
+  \coordinate (splitJ) at (3.86,1.50);
+  \coordinate (joinJ) at (11.08,1.50);
+  \coordinate (x2tap) at (5.68,0.32);
+  \coordinate (y1tap) at (7.40,2.62);
+  \coordinate (loopR) at (10.48,2.62);
+  \coordinate (loopL) at (4.35,2.62);
+  \coordinate (codaTap) at (13.08,1.50);
+
+  % --- Connections ---
+  \draw[flow] (emb.east) -- (pre.west);
+  \draw[mflow] (engram.north) -- node[right, font=\sffamily\tiny, color=cortexTeal, xshift=1pt] {$N$-gram} (emb.south);
+  \draw[mflow] (engram.east) -| (pre.south);
+
+  % Split into reversible pair
+  \draw[flow] (pre.east) -- (splitJ);
+  \draw[flow] (splitJ) |- node[pos=0.72, above, font=\sffamily\tiny, color=cortexNavy] {$x_1$} (film1.west);
+  \draw[flow] (splitJ) |- node[pos=0.72, below, font=\sffamily\tiny, color=cortexNavy] {$x_2$} (film2.west);
+
+  % Top rail flow
+  \draw[flow] (film1.east) -- node[above, font=\sffamily\tiny] {$\tilde{x}_1$} (add1.west);
+  \draw[flow] (add1.east) -- node[above, font=\sffamily\tiny] {$\tilde{y}_1$} (cg.west);
+  \draw[flow] (cg.east) -| (joinJ);
+
+  % Bottom rail flow
+  \draw[flow] (film2.east) -- node[below, font=\sffamily\tiny, pos=0.22] {$\tilde{x}_2$} (add2.west);
+  \draw[flow] (add2.east) -- (snorm.west);
+  \draw[flow] (snorm.east) -| (joinJ);
+
+  % Cross-coupling arrows
+  \draw[flow, color=cortexBlue] (x2tap) |- (mix.west);
+  \draw[flow, color=cortexBlue] (mix.north) -- (add1.south);
+  \draw[flow, color=cortexBlue] (y1tap) |- (ffn.west);
+  \draw[flow, color=cortexBlue] (ffn.south) -- (add2.north);
+
+  % Sparse UltraMemV2 injection & Mid-loop probe
+  \draw[mflow] (umem.north) -- (6.20,-0.55) -- (mix.south);
+  \draw[->, line width=0.75pt, color=cortexPurple, densely dotted]
+    (9.20,-0.55) -- (rmid.north);
+
+  % Loop recurrence arrow over top
+  \draw[lflow] (10.50,3.55) -- (10.50,4.08) --
+    node[above, font=\sffamily\tiny\bfseries, color=cortexBlue]
+    {Recurrent loop $k=1\dots K$ \;(sinusoidal phase $2\pi$, $0.25\tanh$ FiLM, contraction reg.\ $0.01$, mean depth $10.00\text{L}$)}
+    (4.42,4.08) -- (4.42,3.55);
+
+  % Coda -> NTP & ECHO
+  \draw[flow] (joinJ) -- (coda.west);
+  \draw[flow] (coda.east) -- (codaTap);
+  \draw[flow] (codaTap) |- node[pos=0.72, above, font=\sffamily\tiny] {$h_{\text{backbone}}$} (ntp.west);
+  \draw[eflow] (codaTap) |- node[pos=0.72, below, font=\sffamily\tiny, color=cortexAmber] {$h[:32]$ (grad)} (echo.west);
+
+  % Weight sharing dashed indicator from Coda to ECHO
+  \draw[->, line width=0.7pt, color=cortexAmber, densely dashed]
+    (coda.south) |- (12.05,-0.48) -| (echo.south)
+    node[pos=0.25, below, font=\sffamily\tiny, color=cortexAmber] {shared \texttt{coda[-1]}};
+
+  % Bottom Legend Strip
+  \coordinate (legY) at (0,-2.08);
+  \draw[draw=cortexBorder, fill=white, rounded corners=2pt] (0.05,-2.34) rectangle (15.95,-1.88);
+  \draw[flow] (0.35,-2.11) -- (0.95,-2.11);
+  \node[right, font=\sffamily\tiny, color=cortexSlate] at (1.00,-2.11) {Dense reversible stream ($D_{\text{stream}}{=}1024$)};
+  \draw[mflow] (4.45,-2.11) -- (5.05,-2.11);
+  \node[right, font=\sffamily\tiny, color=cortexSlate] at (5.10,-2.11) {Conditional sparse memory ($11.50\text{B}$, $98.5\%$)};
+  \draw[lflow] (8.55,-2.11) -- (9.15,-2.11);
+  \node[right, font=\sffamily\tiny, color=cortexSlate] at (9.20,-2.11) {Shared-weight loop ($K$ iters)};
+  \draw[eflow] (11.65,-2.11) -- (12.25,-2.11);
+  \node[right, font=\sffamily\tiny, color=cortexSlate] at (12.30,-2.11) {ECHO-1 causal self-recursion ($t{+}2$)};
+
+  \end{tikzpicture}%
+  }
+  \caption{Macro architecture of \textbf{Cortex-OSS-Flash-1.0}. Tokens pass through the tied embedding layer (augmented by the $1.50\text{B}$ Engram $N$-gram memory) and Prelude, split into the reversible dual-stream pair $(x_1, x_2)$ each of dimension $1{,}024$, iterate $K$ times through the weight-tied reasoning core with FiLM conditioning, step-RMS contraction gating, sandwich RMSNorm, and $10.00\text{B}$ UltraMemV2 orthogonal injection, and exit through the Coda to both the next-token prediction head ($t+1$) and the un-detached ECHO-1 self-recursion head ($t+2$).}
+  \label{fig:macro-arch}
+\end{figure}
+
+% -----------------------------------------------------------------------------
+\subsection{Sequence Mixing: SWGDN2-G1 and HiSA + Online MoLA Merge}
+\label{sec:mixing}
+
+The reasoning core combines linear-time recurrent state mixing with localized exact attention augmented by persistent memory slots.
+
+\paragraph{SWGDN2-G1 (4-Tap Local SWA Front-End + Gated DeltaNet).}
+Before entering the Gated DeltaNet state recurrence~\cite{yang2025gdn}, each projected tensor $x \in \{q, k, v\}$ undergoes a 4-tap causal local sliding-window attention front-end ($w \in \{0,1,2,3\}$) scored by normalized keys $k^{(n)}$ against rotary-aligned learnable tap prototypes $p_{x,w,h}^{\text{rot}}$:
+\begin{align}
+  s_{t,w,h}^{(x)} &=
+  \begin{cases}
+    \dfrac{\langle k_{t-w,h}^{(n)},\, p_{x,w,h}^{\text{rot}} \rangle}{\sqrt{D}}, & t - w \ge 0, \\[6pt]
+    -\infty, & t - w < 0,
+  \end{cases} \label{eq:swgdn-score} \\[4pt]
+  \alpha_{t,w,h}^{(x)} &= \softmax_{w \in \{0,1,2,3\}}\!\bigl(s_{t,w,h}^{(x)}\bigr), \qquad
+  u_{t,h}^{(x)} = \sum_{w=0}^{3} \alpha_{t,w,h}^{(x)}\, x_{t-w,h}, \qquad
+  x_{t,h}^{\text{mix}} = \SiLU\!\bigl(u_{t,h}^{(x)}\bigr). \label{eq:swgdn-mix}
+\end{align}
+Compared with static depthwise convolutions, the data-dependent $\alpha_{t,w,h}^{(x)}$ weights let each head dynamically sharpen or smooth its local 4-token receptive field prior to delta-rule storage. The mixed representations then drive the Gated DeltaNet recurrence~\cite{yang2025gdn} with head dimension $D = \text{HEAD\_DIM} = 64$:
+\begin{equation}
+  S_t = S_{t-1}\Bigl(\alpha_t \bigl(I - \beta_t k_t k_t^\top\bigr)\Bigr) + \beta_t v_t k_t^\top, \qquad
+  o_t = S_t q_t,
+  \label{eq:gdn}
+\end{equation}
+where $\alpha_t$ provides exponential decay gating and $\beta_t$ governs rank-one Householder-like selective erasure and writing of key-value associations.
+
+\paragraph{HiSA Sliding-Window Attention ($W=256$) + Online MoLA Merge ($M=16$).}
+For sharp local recall and exact token copying, HiSA performs causal sliding-window attention over window size $\text{SWA\_WINDOW}=256$ with QK-RMSNorm and interleaved RoPE, returning both the token attention output $o_{\text{tok}}$ and its exact log-sum-exp normalizer $\text{lse}_{\text{tok}}$ directly from FlashAttention-4 (FA4). Each head additionally maintains $M = \text{MOLA\_MEM\_SLOTS} = 16$ normalized persistent memory keys $\hat{K}_{\text{mem}} \in \R^{M \times D}$, values $V_{\text{mem}} \in \R^{M \times D}$, and a learnable scalar head gate $\beta_h \in \R$. Memory logits are computed as
+\begin{equation}
+  z_m = \frac{\langle \hat{q},\, \hat{k}_{\text{mem},m} \rangle}{\sqrt{D}} + \beta_h\;(m{=}1\dots M), \quad
+  \text{lse}_{\text{mem}} = \logsumexp_{m}(z_m), \quad
+  o_{\text{mem}} = \sum_{m=1}^{M} \softmax_{m}(z)\, v_{\text{mem},m},
+  \label{eq:mola-mem}
+\end{equation}
+and merged with the local token attention output via the exact online log-sum-exp rule:
+\begin{equation}
+  o_{\text{out}} = \sigma(\text{lse}_{\text{tok}} - \text{lse}_{\text{mem}})\, o_{\text{tok}}
+                 + \sigma(\text{lse}_{\text{mem}} - \text{lse}_{\text{tok}})\, o_{\text{mem}},
+  \label{eq:mola-merge}
+\end{equation}
+where $\sigma(u) = (1 + e^{-u})^{-1}$ denotes the logistic sigmoid.
+
+\begin{proposition}[Exactness of Online MoLA Merge]
+  Equation~\eqref{eq:mola-merge} is algebraically identical to a single joint softmax attention over the concatenated key-value set of $W$ local tokens (with logits $a_1,\dots,a_W$) and $M$ persistent memory slots (with shifted logits $z_1,\dots,z_M$).
+\end{proposition}
+\begin{proof}
+  Let $Z_{\text{tok}} = \sum_{j=1}^{W} e^{a_j} = e^{\text{lse}_{\text{tok}}}$ and $Z_{\text{mem}} = \sum_{m=1}^{M} e^{z_m} = e^{\text{lse}_{\text{mem}}}$. Joint softmax yields
+  \[
+    \frac{\sum_j e^{a_j} v_j + \sum_m e^{z_m} v_{\text{mem},m}}{Z_{\text{tok}} + Z_{\text{mem}}}
+    = \frac{Z_{\text{tok}}}{Z_{\text{tok}} + Z_{\text{mem}}}\, o_{\text{tok}}
+    + \frac{Z_{\text{mem}}}{Z_{\text{tok}} + Z_{\text{mem}}}\, o_{\text{mem}}.
+  \]
+  Dividing numerator and denominator of the first weight by $Z_{\text{tok}}$ gives $(1 + e^{\text{lse}_{\text{mem}}-\text{lse}_{\text{tok}}})^{-1} = \sigma(\text{lse}_{\text{tok}}-\text{lse}_{\text{mem}})$, and symmetrically $\sigma(\text{lse}_{\text{mem}}-\text{lse}_{\text{tok}})$ for the second. This lets FA4 run unmodified over contiguous token tensors without padding or key concatenation.
+\end{proof}
+
+% -----------------------------------------------------------------------------
+\subsection{Dual-Axis Conditional Sparse Memory and OrthoInj + ZOH}
+\label{sec:memory}
+
+Factual storage is partitioned into two specialized sparse memory axes totaling $11.50\text{B}$ parameters ($98.5\%$ of the model):
+
+\paragraph{Axis 1: Engram Local $N$-Gram Memory ($1.50\text{B}$ params).}
+Following~\cite{cheng2026engram}, Engram stores $8$ lookup heads of $1{,}464{,}844$ rows each ($11{,}718{,}752$ total rows) at embedding dimension $128$, giving $8 \times 1{,}464{,}844 \times 128 = 1{,}500{,}000{,}256 \approx 1.50\text{B}$ parameters. Retrieved $N$-gram embeddings pass through a \emph{zero-initialized} causal $\texttt{DepthwiseConv1d}(k=4)$ followed by $\SiLU$ activation, guaranteeing identity preservation at initialization before gradually absorbing high-frequency lexical and multi-token idioms.
+
+\paragraph{Axis 2: UltraMemV2 Semantic Product-Key Memory ($10.00\text{B}$ params).}
+Following~\cite{huang2025ultramem,huang2025ultramemv2}, UltraMemV2 organizes $H=2$ heads over a $3{,}125 \times 3{,}125$ virtual product-key grid ($9{,}765{,}625$ slots per head, $19{,}531{,}250$ total rows) with value dimension $512$, giving exactly $2 \times 3{,}125^2 \times 512 = 10{,}000{,}000{,}000 = 10.00\text{B}$ parameters. Retrieval executes Tucker-Decomposed Query-Key Retrieval (TDQKR), illustrated alongside orthogonal injection in Figure~\ref{fig:tdqkr-orthoinj}:
+\begin{enumerate}
+  \setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item \textbf{Query Conditioning:} Mean chunk queries are centered using an exponential moving average (EMA) baseline and $L_2$-normalized.
+  \item \textbf{Factorized Row/Column Pre-Selection:} Row and column logits $q_r K_r^\top + b_r$ and $q_c K_c^\top + b_c$ are computed with learned load-balancing biases $(b_r, b_c)$, selecting the top-$k_0 = 32$ row indices $I_r$ and top-$k_0 = 32$ column indices $I_c$ per head.
+  \item \textbf{Rank-$R$ Tucker Bilinear Scoring:} Over the $k_0 \times k_0$ ($32 \times 32$) candidate grid, a per-head Tucker core $G \in \R^{H \times R \times R}$ evaluates bilinear compatibility scores:
+  \begin{equation}
+    S_{n,h,i,j} = \sum_{r=1}^{R} \sum_{s=1}^{R} s_{n,h,r,i}^{\text{row}}\, G_{h,r,s}\, s_{n,h,s,j}^{\text{col}},
+    \label{eq:tdqkr}
+  \end{equation}
+  where $s^{\text{row}}$ and $s^{\text{col}}$ are the factorized sub-key scores indexed by $I_r$ and $I_c$.
+  \item \textbf{Top-16 Gather-Reduce:} The top-$16$ slots per head ($32$ active slots per chunk total) are selected with logits $z^{\text{top}}$, normalized via $\softmax(\tau^{-1} z^{\text{top}})$, and used to gather-reduce the corresponding $512$-dimensional value rows into memory activation $a$.
+\end{enumerate}
+To prevent routing collapse without distorting the language-modeling gradient, biases $(b_r, b_c)$ follow auxiliary-loss-free balancing inspired by~\cite{deepseek2024v3} with step rate $\texttt{ULTRAMEM\_BIAS\_GAMMA} = 3.5 \times 10^{-2}$, clamped to $[-2.5,\, 2.5]$, targeting a maximum slot load cap of $6.0\times$.
+
+% -----------------------------------------------------------------------------
+% FIGURE 2: TikZ UltraMemV2 TDQKR + OrthoInj Pipeline
+% -----------------------------------------------------------------------------
+\begin{figure}[!htbp]
+  \centering
+  \resizebox{\textwidth}{!}{%
+  \begin{tikzpicture}[
+    font=\sffamily,
+    >=Stealth,
+    stage/.style={draw=cortexNavy, line width=0.8pt, rounded corners=3pt, fill=white,
+      align=center, font=\sffamily\scriptsize, inner sep=4pt, minimum height=1.08cm},
+    tstage/.style={draw=cortexTeal, line width=0.85pt, rounded corners=3pt, fill=cortexTealBg,
+      align=center, font=\sffamily\scriptsize, inner sep=4pt, minimum height=0.86cm},
+    bstage/.style={draw=cortexBlue, line width=0.85pt, rounded corners=3pt, fill=cortexBlueBg,
+      align=center, font=\sffamily\scriptsize, inner sep=4pt, minimum height=1.08cm},
+    astage/.style={draw=cortexAmber, line width=0.85pt, rounded corners=3pt, fill=cortexWarnBg,
+      align=center, font=\sffamily\scriptsize, inner sep=3.5pt, minimum height=0.72cm},
+    arr/.style={->, line width=0.9pt, color=cortexNavy},
+    tarr/.style={->, line width=0.85pt, color=cortexTeal},
+    barr/.style={->, line width=0.85pt, color=cortexAmber, densely dashed}
+  ]
+
+  % Stage 1: EMA-centered query
+  \node[stage, minimum width=1.95cm, fill=cortexBg] (q) at (1.05,1.15)
+    {\textbf{Mean Query}\\[1pt]{\tiny EMA-centered}\\{\tiny $L_2$-normalized $\hat{q}$}};
+
+  % Stage 2: Row & Column scoring
+  \node[tstage, minimum width=2.25cm] (row) at (4.10,2.10)
+    {\textbf{Row Pre-Select}\\{\tiny $q_r K_r^\top + b_r$}\\{\tiny top-$k_0{=}32 \to I_r$}};
+  \node[tstage, minimum width=2.25cm] (col) at (4.10,0.20)
+    {\textbf{Col Pre-Select}\\{\tiny $q_c K_c^\top + b_c$}\\{\tiny top-$k_0{=}32 \to I_c$}};
+
+  % Aux-loss-free bias controller
+  \node[astage, minimum width=2.55cm] (bias) at (4.10,-1.28)
+    {\textbf{Aux-Loss-Free Bias}\\{\tiny $\gamma{=}3.5{\times}10^{-2}$, clamp $[-2.5,2.5]$}\\{\tiny target load cap $6.0\times$}};
+
+  % Stage 3: Tucker bilinear core
+  \node[bstage, minimum width=2.25cm] (tucker) at (7.05,1.15)
+    {\textbf{Tucker Core $G$}\\{\tiny $G \in \R^{H \times R \times R}$ ($H{=}2$)}\\{\tiny $S_{n,h,i,j}$ over $32{\times}32$}};
+
+  % Stage 4: Top-16 FP16 radix selection
+  \node[tstage, minimum width=2.05cm, minimum height=1.08cm] (topk) at (9.85,1.15)
+    {\textbf{Top-16 / Head}\\{\tiny 1-pass FP16 radix}\\{\tiny 32 active slots/chunk}\\{\tiny $\softmax(\tau^{-1} z^{\text{top}})$}};
+
+  % Stage 5: Sparse Value Gather-Reduce
+  \node[tstage, minimum width=2.15cm, minimum height=1.08cm] (gather) at (12.55,1.15)
+    {\textbf{Value Gather}\\{\tiny $19.53\text{M}{\times}512$ ($10.00\text{B}$)}\\{\tiny weighted reduce}\\{\tiny output $a$}};
+
+  % Stage 6: OrthoInj + ZOH frame
+  \draw[draw=cortexNavy, line width=0.95pt, rounded corners=4pt, fill=cortexBg]
+    (14.12,-0.15) rectangle (16.55,2.45);
+  \node[font=\sffamily\scriptsize\bfseries, color=cortexNavy] at (15.34,2.18) {OrthoInj + ZOH};
+  \node[draw=cortexBlue, fill=white, rounded corners=2pt, font=\sffamily\tiny,
+        align=center, inner sep=2.5pt, minimum width=2.08cm] (oi1) at (15.34,1.50)
+    {$q = g \odot a,\;\; u = \lambda \odot x$};
+  \node[draw=cortexTeal, fill=white, rounded corners=2pt, font=\sffamily\tiny,
+        align=center, inner sep=2.5pt, minimum width=2.08cm] (oi2) at (15.34,0.88)
+    {$p = \dfrac{\langle u, q \rangle}{\|q\|_2^2 + \varepsilon}$};
+  \node[draw=cortexNavy, fill=cortexBlueBg, rounded corners=2pt, font=\sffamily\tiny\bfseries,
+        align=center, inner sep=2.5pt, minimum width=2.08cm] (oi3) at (15.34,0.22)
+    {$y = u + (1 - p)\,q$};
+
+  % Backbone input & output labels
+  \node[font=\sffamily\scriptsize\bfseries, color=cortexNavy] (xin) at (15.34,3.02)
+    {Stream $x$ (ZOH $\lambda$)};
+  \node[font=\sffamily\tiny, color=cortexSlate, align=center] (orthnote) at (15.34,-0.62)
+    {Exact replacement:\\$y - q \perp q$ as $\varepsilon{\to}0$};
+
+  % Sub-stage timing callouts (bottom annotations, well-separated)
+  \node[font=\sffamily\tiny, color=cortexTeal, align=center] at (7.05,-0.58)
+    {TDQKR gather-dot:\\\textbf{0.40 ms} vs.\ 1.23 ms ($3.1\times$)};
+  \node[font=\sffamily\tiny, color=cortexTeal, align=center] at (9.85,-0.58)
+    {FP16 radix bias+topk:\\\textbf{3.50 ms} vs.\ 4.88 ms ($1.39\times$)};
+  \node[font=\sffamily\tiny, color=cortexSlate, align=center] at (12.55,-0.58)
+    {BF16 gather: \textbf{1.12 ms}\\(FP8 dwt slower: 1.96 vs.\ 1.51 ms)};
+
+  % Coordinates for clean routing
+  \coordinate (qSplit) at (2.22,1.15);
+  \coordinate (rcJoin) at (5.58,1.15);
+  \coordinate (biasL) at (2.58,-1.28);
+
+  % Arrows
+  \draw[arr] (q.east) -- (qSplit);
+  \draw[arr] (qSplit) |- (row.west);
+  \draw[arr] (qSplit) |- (col.west);
+
+  \draw[tarr] (row.east) -| (rcJoin) -- (tucker.west);
+  \draw[tarr] (col.east) -| (rcJoin);
+
+  \draw[barr] (bias.north) -- node[right, font=\sffamily\tiny, color=cortexAmber] {$b_c$} (col.south);
+  \draw[barr] (bias.west) -- (biasL) |- node[pos=0.78, above, font=\sffamily\tiny, color=cortexAmber] {$b_r$} ([yshift=5pt]row.west);
+
+  \draw[arr] (tucker.east) -- (topk.west);
+  \draw[tarr] (topk.east) -- (gather.west);
+  \draw[arr] (gather.east) -- node[above, font=\sffamily\tiny] {$a$} (14.12,1.15);
+  \draw[arr] (xin.south) -- (15.34,2.45);
+  \draw[arr] (16.55,0.22) -- (17.15,0.22) node[right, font=\sffamily\scriptsize\bfseries, color=cortexNavy] {$y$};
+
+  % Step headers along very top
+  \node[font=\sffamily\tiny\bfseries, color=cortexSlate] at (1.05,2.92) {1. QUERY};
+  \node[font=\sffamily\tiny\bfseries, color=cortexSlate] at (4.10,2.92) {2. FACTORIZED KEYS};
+  \node[font=\sffamily\tiny\bfseries, color=cortexSlate] at (7.05,2.92) {3. BILINEAR SCORE};
+  \node[font=\sffamily\tiny\bfseries, color=cortexSlate] at (9.85,2.92) {4. SELECTION};
+  \node[font=\sffamily\tiny\bfseries, color=cortexSlate] at (12.55,2.92) {5. RETRIEVAL};
+
+  \end{tikzpicture}%
+  }
+  \caption{UltraMemV2 Tucker-Decomposed Query-Key Retrieval (TDQKR) and \textbf{OrthoInj + ZOH} fusion pipeline. Mean queries are EMA-centered and $L_2$-normalized, pre-selected across factorized row and column key banks ($k_0=32$) regulated by auxiliary-loss-free biases, scored via the rank-$R$ Tucker core $G$, reduced over top-16 slots per head ($32$ total/chunk), and injected into the backbone stream via exact orthogonal component replacement. Measured NVIDIA B300 kernel timings are annotated below stages 3--5.}
+  \label{fig:tdqkr-orthoinj}
+\end{figure}
+
+\paragraph{Orthogonal Injection with Zero-Order Hold (OrthoInj + ZOH).}
+Naively adding retrieved sparse memory $a$ onto a looped residual stream $x$ risks constructive interference when the same factual slot is recalled across multiple loop iterations. \textbf{OrthoInj + ZOH} first scales the memory retrieval by gate $g$ and damps the backbone state by zero-order-hold decay $\lambda$, then removes the parallel projection of $u$ onto $q$ before writing $q$:
+\begin{equation}
+  q = g \odot a, \qquad
+  u = \lambda \odot x, \qquad
+  p = \frac{\langle u,\, q \rangle}{\|q\|_2^2 + \varepsilon}, \qquad
+  y = u + (1 - p)\, q.
+  \label{eq:orthoinj-fwd}
+\end{equation}
+
+\begin{proposition}[Idempotent Orthogonal Replacement]
+  In the limit $\varepsilon \to 0$ with $q \neq 0$, \eqref{eq:orthoinj-fwd} satisfies $y - q = u - \operatorname{proj}_{q}(u) \perp q$ and $\langle y, q \rangle = \|q\|_2^2$. Repeated injection of the same gated memory vector $q$ leaves the component along $q$ invariant instead of growing linearly with loop count $K$.
+\end{proposition}
+\begin{proof}
+  Rearranging yields $y - q = u - \frac{\langle u,q\rangle}{\|q\|_2^2} q$, whose inner product with $q$ is $\langle u,q\rangle - \langle u,q\rangle = 0$. Hence $\langle y,q\rangle = \|q\|_2^2$. Re-applying~\eqref{eq:orthoinj-fwd} with $u'=y$ gives $p' = \langle y,q\rangle/\|q\|_2^2 = 1$, so $y' = y + (1-1)q = y$.
+\end{proof}
+
+\begin{proposition}[Exact Analytical Backward Pass of OrthoInj + ZOH]
+  Given upstream gradient $\mathrm{d}y = \partial\mathcal{L}/\partial y$ and denominator $c = \|q\|_2^2 + \varepsilon$, define the scalar coefficient
+  \begin{equation}
+    \alpha = -\frac{\langle \mathrm{d}y,\, q \rangle}{\|q\|_2^2 + \varepsilon}.
+    \label{eq:orthoinj-alpha}
+  \end{equation}
+  The exact reverse-mode derivatives with respect to $u, q, x, a$ are:
+  \begin{align}
+    \mathrm{d}u &= \mathrm{d}y + \alpha\, q, &
+    \mathrm{d}q &= (1 - p)\,\mathrm{d}y + \alpha\,(u - 2p\,q), \label{eq:orthoinj-bwd1} \\
+    \mathrm{d}x &= \mathrm{d}u \odot \lambda, &
+    \mathrm{d}a &= \mathrm{d}q \odot g. \label{eq:orthoinj-bwd2}
+  \end{align}
+\end{proposition}
+\begin{proof}
+  Taking the first-order differential of $y = u + (1-p)q$ yields $\mathrm{d}y_{\text{fwd}} = \mathrm{d}u + (1-p)\,\mathrm{d}q - q\,\mathrm{d}p$. Differentiating $p = \langle u,q\rangle / c$ with $\mathrm{d}c = 2\langle q,\mathrm{d}q\rangle$ gives
+  \[
+    c\,\mathrm{d}p = \langle q,\,\mathrm{d}u\rangle + \langle u,\,\mathrm{d}q\rangle - \frac{\langle u,q\rangle}{c}\,2\langle q,\,\mathrm{d}q\rangle
+    = \langle q,\,\mathrm{d}u\rangle + \langle u - 2pq,\,\mathrm{d}q\rangle.
+  \]
+  Substituting into $\mathrm{d}\mathcal{L} = \langle \mathrm{d}y,\,\mathrm{d}u + (1-p)\,\mathrm{d}q - q\,\mathrm{d}p\rangle$ and noting $-\langle \mathrm{d}y, q\rangle\,\mathrm{d}p = \alpha\,(c\,\mathrm{d}p)$ gives
+  \[
+    \mathrm{d}\mathcal{L}
+    = \langle \mathrm{d}y + \alpha q,\,\mathrm{d}u\rangle
+    + \langle (1-p)\,\mathrm{d}y + \alpha(u - 2pq),\,\mathrm{d}q\rangle,
+  \]
+  which directly yields~\eqref{eq:orthoinj-bwd1}. Applying the chain rule to the elementwise scalings $u = \lambda \odot x$ and $q = g \odot a$ yields~\eqref{eq:orthoinj-bwd2} (with gate gradients $\mathrm{d}\lambda = \mathrm{d}u \odot x$ and $\mathrm{d}g = \mathrm{d}q \odot a$).
+\end{proof}
+
+% -----------------------------------------------------------------------------
+\subsection{Parameter and Per-Token Compute Disaggregation}
+\label{sec:disagg}
+
+A defining property of Cortex-OSS-Flash-1.0 is the extreme separation between \emph{stored parameters} and \emph{executed FLOPs}. Figure~\ref{fig:params-flops} visualizes both budgets side by side, and Table~\ref{tab:inventory} summarizes the complete architectural inventory.
+
+At mean effective depth $10\text{L}$ with $\text{TBPTT}=2$, total compute is exactly $1.013\text{ GFLOPs/token}$. Notably, the tied LM head projection accounts for $409\text{M}$ FLOPs/token ($40.4\%$ of total compute) because of the $49{,}152$-entry vocabulary relative to the ultra-lean $170\text{M}$ dense backbone. Inside the looped core, gradient-tracked iterations (\texttt{SharedG}) consume $308\text{M}$ FLOPs/token, while forward-only truncated iterations (\texttt{SharedNG}) consume $103\text{M}$ FLOPs/token. The Coda ($94\text{M}$), Prelude ($75\text{M}$), and Attention/GDN sequence-mixing primitives ($18\text{M}$) make up the remainder (the six reported primary blocks sum to $1{,}007\text{M}$, with minor auxiliary/rounding operations completing $1{,}013\text{M}$). This disaggregation directly explains why fused cross-entropy kernels (\S\ref{sec:kernels}) deliver outsized end-to-end speedups.
+
+% -----------------------------------------------------------------------------
+% FIGURE 3: PGFPlots Parameter vs FLOPs Disaggregation
+% -----------------------------------------------------------------------------
+\begin{figure}[!htbp]
+  \centering
+  \begin{subfigure}[t]{0.46\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+        ybar,
+        bar shift=0pt,
+        width=\linewidth,
+        height=5.25cm,
+        bar width=26pt,
+        ymin=0, ymax=12.4,
+        ylabel={\sffamily\footnotesize Parameters (Billions)},
+        xtick={1,2,3},
+        xticklabels={Dense Active, Engram, UltraMemV2},
+        xticklabel style={font=\sffamily\scriptsize, align=center},
+        yticklabel style={font=\sffamily\scriptsize},
+        ymajorgrids=true,
+        grid style={dashed, cortexBorder},
+        axis lines*=left,
+        axis line style={color=cortexSlate},
+        tick style={color=cortexSlate},
+        enlarge x limits=0.28,
+        clip=false
+      ]
+        \addplot[fill=cortexBlue, draw=cortexNavy, line width=0.6pt]
+          coordinates {(1,0.17)};
+        \addplot[fill=cortexAmber, draw=cortexNavy, line width=0.6pt]
+          coordinates {(2,1.50)};
+        \addplot[fill=cortexTeal, draw=cortexNavy, line width=0.6pt]
+          coordinates {(3,10.00)};
+
+        \node[above, font=\sffamily\scriptsize\bfseries, color=cortexBlue, align=center]
+          at (axis cs:1,0.17) {0.17B\\[-1pt]{\tiny(1.5\%)}};
+        \node[above, font=\sffamily\scriptsize\bfseries, color=cortexAmber, align=center]
+          at (axis cs:2,1.50) {1.50B\\[-1pt]{\tiny($N$-gram)}};
+        \node[above, font=\sffamily\scriptsize\bfseries, color=cortexTeal, align=center]
+          at (axis cs:3,10.00) {10.00B\\[-1pt]{\tiny(TDQKR)}};
+
+        % Bracket indicating 11.50B Sparse (98.5%)
+        \draw[thick, color=cortexTeal] (axis cs:1.68,11.35) -- (axis cs:1.68,11.65)
+          -- (axis cs:3.32,11.65) -- (axis cs:3.32,11.35);
+        \node[above, font=\sffamily\tiny\bfseries, color=cortexTeal]
+          at (axis cs:2.50,11.65) {Sparse Memory: 11.50B (98.5\%)};
+      \end{axis}
+    \end{tikzpicture}
+    \caption{Total parameter budget (${\sim}11.67\text{B}$).}
+    \label{fig:params-sub}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{0.52\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+        xbar,
+        width=\linewidth,
+        height=5.25cm,
+        bar width=12pt,
+        xmin=0, xmax=515,
+        xlabel={\sffamily\footnotesize MFLOPs / Token (mean 10L, TBPTT=2)},
+        ytick={1,2,3,4,5,6},
+        yticklabels={Attn / GDN, Prelude, Coda, SharedNG, SharedG, LM Head},
+        yticklabel style={font=\sffamily\scriptsize},
+        xticklabel style={font=\sffamily\scriptsize},
+        xmajorgrids=true,
+        grid style={dashed, cortexBorder},
+        axis lines*=left,
+        axis line style={color=cortexSlate},
+        tick style={color=cortexSlate},
+        enlarge y limits=0.14,
+        nodes near coords,
+        nodes near coords align={horizontal},
+        every node near coord/.append style={font=\sffamily\scriptsize\bfseries, color=cortexNavy, xshift=2pt},
+        point meta=explicit symbolic
+      ]
+        \addplot[fill=cortexBlue!85, draw=cortexNavy, line width=0.55pt] coordinates {
+          (18,1)  [18M]
+          (75,2)  [75M]
+          (94,3)  [94M]
+          (103,4) [103M]
+          (308,5) [308M]
+          (409,6) [409M]
+        };
+      \end{axis}
+    \end{tikzpicture}
+    \caption{Per-token compute breakdown ($1.013\text{ GFLOPs/tok}$ total).}
+    \label{fig:flops-sub}
+  \end{subfigure}
+  \caption{Parameter versus compute disaggregation in \textbf{Cortex-OSS-Flash-1.0}. \textbf{(a)}~$98.5\%$ of parameters ($11.50\text{B}$) reside in conditional sparse memory while only $1.5\%$ (${\sim}170\text{M}$) form the dense active backbone. \textbf{(b)}~At mean $10\text{L}$ depth with $\text{TBPTT}=2$, total compute is $1.013\text{ GFLOPs/token}$, dominated by the tied vocabulary LM head ($409\text{M}$) and gradient-tracked shared core (\texttt{SharedG}, $308\text{M}$).}
+  \label{fig:params-flops}
+\end{figure}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Detailed parameter inventory and per-component architectural specifications.}
+  \label{tab:inventory}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{@{}lrrL@{}}
+    \toprule
+    \textbf{Component} & \textbf{Parameters} & \textbf{Share} & \textbf{Key Structural Configuration} \\
+    \midrule
+    Dense Active Backbone & ${\sim}170\text{M}$ & $1.5\%$ & $D_{\text{total}}{=}2{,}048$ ($2{\times}1{,}024$ reversible), SwiGLU $2{,}688$, $D_{\text{head}}{=}64$, tied \texttt{tok\_emb.weight} ($49{,}152{\times}1{,}024$), 29 dense 2D NorMuon matrices \\
+    Engram Sparse Memory & $1.50\text{B}$ & $12.9\%$ & $8$ heads $\times 1{,}464{,}844$ rows $= 11{,}718{,}752$ rows $\times 128$ dim; $N$-gram lookup + zero-init causal \texttt{DepthwiseConv1d}($k{=}4$) + $\SiLU$ \\
+    UltraMemV2 Sparse Memory & $10.00\text{B}$ & $85.7\%$ & $H{=}2$ heads $\times 3{,}125^2 = 19{,}531{,}250$ rows $\times 512$ dim; TDQKR $k_0{=}32$, top-16/head (32 active slots/chunk), OrthoInj + ZOH \\
+    \midrule
+    \textbf{Total Sparse Memory} & $\mathbf{11.50\text{B}}$ & $\mathbf{98.5\%}$ & Dual-axis conditional memory (static local + dynamic semantic) \\
+    \textbf{Total Model Parameters} & $\mathbf{{\sim}11.67\text{B}}$ & $\mathbf{100.0\%}$ & Active compute: $1.013\text{ GFLOPs/tok}$ at mean $10\text{L}$, $\text{TBPTT}=2$ \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% =============================================================================
+\section{Training Objective, Optimization, and Data Mix}
+% =============================================================================
+
+\subsection{Composite Objective with ECHO Causal Self-Recursion}
+\label{sec:objective}
+
+Rather than training exclusively with next-token prediction (NTP), Cortex-OSS-Flash-1.0 optimizes a multi-term composite objective that encourages multi-step lookahead and strictly monotonic latent refinement across loop depth:
+\begin{equation}
+  \mathcal{L}_{\text{total}}
+  = \mathcal{L}_{\text{lm}}
+  + \lambda_{\text{echo}}\,\mathcal{L}_{\text{echo}}
+  + \lambda_{\text{mid}}\,\mathcal{L}_{\text{mid}}
+  + \lambda_{\text{mono}}\,\max\!\Bigl(0,\; \mathcal{L}_{\text{lm}} - \sg(\mathcal{L}_{\text{mid}}) + 0.01\Bigr)
+  + 0.01\,\mathcal{L}_{\text{contract}}
+  + \mathcal{L}_{\text{aux}},
+  \label{eq:loss}
+\end{equation}
+where $\sg(\cdot)$ denotes the stop-gradient operator. Each component serves a concrete architectural role:
+\begin{itemize}
+  \setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item \textbf{Next-Token Prediction (\texttt{lm\_loss}, $t+1$):} Standard cross-entropy over the full global batch ($B=256$, $T=1{,}024$) through the tied \texttt{tok\_emb.weight} projection.
+  \item \textbf{ECHO Causal Self-Recursion (\texttt{echo\_loss}, $t+2$):} Following~\cite{zhou2026echo}, we reuse the final coda block $T_L = \texttt{coda[-1]}$ and tied \texttt{tok\_emb.weight}---introducing zero throwaway auxiliary prediction heads---to recursively predict token $t+2$. Critically, the backbone slice \texttt{h\_backbone[:b\_echo]} is \emph{not detached}, allowing second-step lookahead gradients to flow directly back into the shared reasoning core. In Stage~1, ECHO runs at fixed depth \textbf{ECHO-1} ($\texttt{dds\_depth}=1$) on a sub-batch slice $\texttt{b\_echo}=32$ of $256$ sequences ($12.5\%$), keeping FLOP overhead minimal; dynamic-depth schedules \textbf{ECHO-1.5} (depth $3$) and \textbf{ECHO-2} (depth $7$) are planned for Stages~2--4.
+  \item \textbf{Mid-Loop Exit Probe (\texttt{rmid\_loss}):} An intermediate cross-entropy probe evaluated on $32$ sequences at the midpoint of the shared loop trajectory, giving direct supervision to intermediate latent states.
+  \item \textbf{Depth-Monotonicity Hinge:} The hinge term $\max(0, \mathcal{L}_{\text{lm}} - \sg(\mathcal{L}_{\text{mid}}) + 0.01)$ penalizes any step where the full-depth output fails to outperform the mid-loop exit by at least a $0.01$-nat margin, explicitly training additional loops to refine predictions.
+  \item \textbf{Contraction \& Auxiliary Terms:} The step-RMS contraction regularizer ($\text{coeff}=0.01$) stabilizes deep fixed-point iteration alongside auxiliary router/stability terms (\texttt{aux\_loss}), while UltraMemV2 slot balancing itself remains strictly auxiliary-loss-free.
+\end{itemize}
+
+\subsection{Stage~1 Loop-Depth Sampling and Truncated BPTT}
+
+To expose the shared reasoning core to diverse trajectory lengths within a fixed compute budget, Stage~1 samples shared loop counts $K$ per step from the discrete distribution reported in Table~\ref{tab:loops}, placing $72\%$ of mass on $K \in \{3,4\}$ while preserving a $5\%$ tail at $K=7$ to support deeper test-time unrolling.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Stage~1 stochastic shared-iteration distribution ($K$) for the weight-tied reversible reasoning core. Expected shared iterations $\mathbb{E}[K] = 4.00$ map to a mean effective depth of $10.00\text{L}$ with gradient truncation window $\text{TBPTT}=2$.}
+  \label{tab:loops}
+  \footnotesize
+  \begin{tabularx}{0.82\linewidth}{@{}lCCCCC@{}}
+    \toprule
+    \textbf{Shared Iterations $K$} & $3$ & $4$ & $5$ & $7$ & \textbf{Expectation} \\
+    \midrule
+    Sampling Probability $P(K)$ & $0.38$ & $0.34$ & $0.23$ & $0.05$ & $\sum P(K) = 1.00$ \\
+    Contribution $K \cdot P(K)$ & $1.14$ & $1.36$ & $1.15$ & $0.35$ & $\mathbb{E}[K] = 4.00$ \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Dual-Optimizer Regime and WSD Schedule}
+\label{sec:opt}
+
+We adopt a hybrid optimization scheme pairing orthogonalized matrix updates with high-precision elementwise updates across parameter classes (Table~\ref{tab:optim}):
+\begin{itemize}
+  \setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item \textbf{NorMuon~\cite{li2025normuon} (29 Dense 2D Matrices):} For orthogonalized update $O$ and weight matrix $W$, NorMuon maintains row-wise second-moment estimates
+  \begin{equation}
+    v_{\text{row}} \leftarrow 0.95\, v_{\text{row}} + 0.05\,\mean(O^2),
+    \label{eq:normuon}
+  \end{equation}
+  and applies \emph{cautious weight decay} ($0.01$) exclusively on entries aligned with the update direction ($O \odot W \ge 0$). Distinct peak learning rates separate non-shared core matrices ($\texttt{LR\_CORE\_MUON}=1.0 \times 10^{-2}$) from repeatedly traversed shared loop weights ($\texttt{LR\_SHARED\_MUON}=6.0 \times 10^{-3}$).
+  \item \textbf{FP32 AdamW (1D / Norms / Router / Embeddings):} Master weights and states in FP32 with base learning rate $\texttt{LR\_CORE\_ADAMW}=1.5 \times 10^{-3}$.
+  \item \textbf{Sparse Memory Tables:} Updated with zero weight decay ($\text{wd}=0.0$) and elevated learning-rate multipliers to compensate for sparse per-row update frequency: $2.5\times$ for Engram and $5.0\times$ for UltraMemV2.
+\end{itemize}
+
+Training follows a Warmup-Stable-Decay (WSD) schedule~\cite{hu2024minicpm} over a planned $200\text{B}$-token horizon: a $2{,}000$-step linear warmup (${\sim}0.52\text{B}$ tokens at $262{,}144\text{ tok/step}$), a constant peak-LR Stage~1 plateau ($110\text{B}$ of $200\text{B}$ tokens), and a final $20\%$ $(1-\sqrt{t})$ cooldown coupled with deep loop annealing (\texttt{S3-24L} and \texttt{S4-26L}).
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Optimizer assignment, peak learning rates, and weight decay policy.}
+  \label{tab:optim}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{@{}llccL@{}}
+    \toprule
+    \textbf{Parameter Group} & \textbf{Optimizer} & \textbf{Peak LR / Mult.} & \textbf{Weight Decay} & \textbf{Notes} \\
+    \midrule
+    Dense 2D non-shared & NorMuon & $1.0 \times 10^{-2}$ & $0.01$ (cautious) & Subset of 29 matrices; applied where $O \odot W \ge 0$ \\
+    Dense 2D shared core & NorMuon & $6.0 \times 10^{-3}$ & $0.01$ (cautious) & Reduced LR for looped traversal; $\beta_{\text{row}}{=}0.95$ \\
+    1D / norms / router / emb. & FP32 AdamW & $1.5 \times 10^{-3}$ & Standard & Full FP32 moments for router \& norm stability \\
+    Engram table ($1.50\text{B}$) & Sparse AdamW & $2.5\times$ base & $0.0$ & Zero decay preserves rare $N$-gram entries \\
+    UltraMemV2 ($10.00\text{B}$) & Sparse AdamW & $5.0\times$ base & $0.0$ & Bias update $\gamma{=}3.5{\times}10^{-2}$, clamp $[-2.5,2.5]$ \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Stage~1 Data Mix and Fill-in-the-Middle Protocol}
+\label{sec:data}
+
+The Stage~1 corpus comprises $2{,}596$ pre-shuffled Parquet shards sampled at global batch size $\texttt{global\_B}=256$ and sequence length $\texttt{seq\_len}=1{,}024$ ($262{,}144\text{ tokens/step}$). Table~\ref{tab:datamix} details the six component datasets spanning educational web prose, quality-filtered multilingual code, mathematical reasoning, scientific literature, verified and Romanized Indic text, and encyclopedic knowledge.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Stage~1 pretraining corpus composition across $2{,}596$ pre-shuffled Parquet shards. Fill-in-the-Middle (FIM) transformations use a $50/50$ PSM/SPM split.}
+  \label{tab:datamix}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{@{}lrrrL@{}}
+    \toprule
+    \textbf{Dataset Source} & \textbf{Mix (\%)} & \textbf{Shards} & \textbf{FIM Rate} & \textbf{Domain / Filtering Specification} \\
+    \midrule
+    \texttt{fineweb\_edu} & $43.6\%$ & $808$ & $10\%$ & Educational web text \\
+    \texttt{ultradata\_stack\_v3\_l2} & $21.8\%$ & $255$ & $50\%$ & 11 programming languages, $\texttt{quality\_score} \ge 5.0$ \\
+    \texttt{nemotron\_cc\_math\_4plus} & $13.6\%$ & $46$ & $10\%$ & Filtered mathematical web corpus \\
+    \texttt{scibase\_filtered} & $9.1\%$ & $12$ & $10\%$ & Filtered scientific articles \& STEM prose \\
+    \texttt{sangraha\_ver\_rom} & $6.4\%$ & $1{,}434$ & $10\%$ & 37 Indic verified + Romanized language buckets \\
+    \texttt{wikipedia\_en} & $5.5\%$ & $41$ & $10\%$ & English encyclopedic articles \\
+    \midrule
+    \textbf{Total Stage~1 Mix} & $\mathbf{100.0\%}$ & $\mathbf{2{,}596}$ & $50\%$ code / $10\%$ other & $262{,}144$ tok/step ($B{=}256$, $T{=}1{,}024$) \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+Fill-in-the-Middle (FIM) formatting uses a balanced $50/50$ Prefix-Suffix-Middle (PSM) / Suffix-Prefix-Middle (SPM) split, applied to $50\%$ of code documents and $10\%$ of non-code documents, delimited by four reserved token IDs:
+\[
+  \texttt{<|endoftext|>} = 49024, \quad
+  \texttt{<|fim\_pre|>} = 49036, \quad
+  \texttt{<|fim\_mid|>} = 49037, \quad
+  \texttt{<|fim\_suf|>} = 49038.
+\]
+
+% =============================================================================
+\section{Hardware Systems Engineering and Single-GPU B300 Optimization}
+% =============================================================================
+
+\subsection{Migration from \texorpdfstring{$4\times$}{4x} A100-80GB to \texorpdfstring{$1\times$}{1x} B300 SXM6 AC}
+
+Initial Stage~1 pretraining (Steps~1--30{,}000) ran on a $4\times$ NVIDIA A100-80GB cluster ($1{,}248\text{ TFLOPS}$ aggregate BF16 peak). Across $n=1{,}547$ logged steps, this baseline achieved a median throughput of $338{,}850\text{ tok/s}$ ($\text{p90}=346{,}989$, $\max=357{,}300\text{ tok/s}$, ${\sim}28.0\%$ MFU).
+
+At Step~30{,}001, training migrated onto a \emph{single} \textbf{NVIDIA B300 SXM6 AC} GPU (\texttt{sm\_103})~\cite{semianalysis_b300} with $267.7\text{ GiB}$ usable HBM3e, $8\text{ TB/s}$ memory bandwidth, $2{,}250\text{ BF16} / 4{,}500\text{ FP8} / 13{,}500\text{ FP4}$ dense TFLOPS, and $1{,}100\text{ W}$ TDP at a spot rate of $\$1.13/\text{hr}$. The software stack uses Python~3.12, \texttt{torch 2.14.1+cu130}, CUDA~13.0, and Triton~3.8.0. Because all $11.67\text{B}$ parameters plus optimizer states require only $33.32\text{ GiB}$ of static VRAM, the entire global batch ($B=256, T=1{,}024$) fits on one GPU with $147.3\text{ GiB}$ peak VRAM, leaving $120.4\text{ GiB}$ free headroom and eliminating inter-GPU collective communication entirely. An exact $4\to 1$ rank checkpoint resume at Step~30{,}001 preserved numerical continuity cleanly: language-modeling loss transitioned from $2.343 \to 2.329$ with UltraMemV2 routing entropy $\text{MemEnt}=0.9958$.
+
+\subsection{Throughput Optimization Ladder and Batch Scaling}
+
+Moving an ultra-sparse, looped architecture onto a single Blackwell Ultra GPU shifts bottlenecks rapidly from dense GEMMs to cross-entropy logit materialization, atomic scatter contention in recurrent backward passes, memory layout transposes, and sparse top-$k$ routing kernels. Table~\ref{tab:ladder} and Figure~\ref{fig:throughput-kernels} trace five iterative software generations from \texttt{v1} to \texttt{v4}, alongside batch scaling at \texttt{v3.1}.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{End-to-end throughput optimization ladder ($B=256, T=1{,}024$) and batch-size scaling (\texttt{v3.1}, $L_p=10$) comparing the $4\times$ A100-80GB baseline against $1\times$ NVIDIA B300 SXM6 AC.}
+  \label{tab:ladder}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{@{}lrrrrL@{}}
+    \toprule
+    \textbf{Configuration} & \textbf{Step Time} & \textbf{Kernel Sum} & \textbf{Tok/s} & \textbf{Peak VRAM} & \textbf{Key Optimization Delta} \\
+    \midrule
+    $4\times$ A100-80GB (med.) & --- & --- & $338{,}850$ & --- & $n{=}1{,}547$ steps (p90 $346{,}989$, max $357{,}300$, ${\sim}28\%$ MFU) \\
+    \midrule
+    B300 \texttt{v1} & ${\sim}880\text{ ms}$ & --- & ${\sim}296{,}000$ & --- & Initial FP8 tensorwise baseline \\
+    B300 \texttt{v2a} ($L_p{=}8$) & $683.8\text{ ms}$ & --- & ${\sim}378{,}000$ & --- & FA4 + $3\times$ Liger mean + BF16 cuBLAS \\
+    B300 \texttt{v2b} & $625.2\text{ ms}$ & $619.7\text{ ms}$ & $419{,}317$ & $144.9\text{ GiB}$ & Zero-atomic SWGDN2 / MoLA backward \\
+    B300 \texttt{v3.1} & $545.9\text{ ms}$ & $535.4\text{ ms}$ & $480{,}189$ & $147.3\text{ GiB}$ & QuACK CE + BTHD zero-copy + coalesced SWGDN2 + TDQKR gather-dot + FP16 top-$k$ \\
+    \textbf{B300 \texttt{v4} (profiled)} & $\mathbf{527.9\text{ ms}}$ & $\mathbf{511.7\text{ ms}}$ & $\mathbf{496{,}611}$ & $147.3\text{ GiB}$ & Vectorized unit-stride SWGDN2 fwd+bwd + 1-pass FP16 radix bias+topk + 1024-CTA OrthoInj bwd \\
+    \textbf{B300 \texttt{v4} (peak / live)} & --- & --- & $\mathbf{504{,}311}$ & $147.3\text{ GiB}$ & ${\sim}490\text{k}$ live avg; $1.47\times$ vs.\ $4\times$ A100; $1.68\times$ vs.\ \texttt{v1} \\
+    \midrule
+    \multicolumn{6}{@{}l}{\sffamily\scriptsize\bfseries\color{cortexSlate}Batch Scaling Study (\texttt{v3.1}, $L_p=10$, $T=1{,}024$)} \\
+    $B = 256$ (baseline) & $545.9\text{ ms}$ & --- & $480{,}189$ & $147.3\text{ GiB}$ & $120.4\text{ GiB}$ free HBM3e headroom \\
+    $B = 384$ ($+1.6\%$) & $806.2\text{ ms}$ & --- & $487{,}760$ & $201.1\text{ GiB}$ & $66.6\text{ GiB}$ free headroom \\
+    $B = 512$ ($+2.4\%$) & $1{,}066.4\text{ ms}$ & --- & $491{,}631$ & $254.9\text{ GiB}$ & $12.8\text{ GiB}$ free headroom \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+At \texttt{v4} throughput, single-GPU B300 training achieves an economics milestone of ${\sim}\$0.63$ per billion tokens (at $\$1.13/\text{hr}$ spot) and processes ${\sim}35.8\text{B}$ tokens per 20-hour window. Scaling batch size from $B=256$ to $B=512$ under \texttt{v3.1} increases throughput by only $+2.4\%$ while raising peak VRAM from $147.3$ to $254.9\text{ GiB}$, confirming that the GPU is already strongly saturated at $B=256$.
+
+% -----------------------------------------------------------------------------
+% FIGURE 4: PGFPlots Throughput Ladder + Stacked Kernel Category Breakdown
+% -----------------------------------------------------------------------------
+\begin{figure}[!htbp]
+  \centering
+  \begin{subfigure}[t]{0.50\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+        ybar,
+        bar shift=0pt,
+        width=\linewidth,
+        height=5.65cm,
+        bar width=16pt,
+        ymin=0, ymax=585,
+        ylabel={\sffamily\footnotesize Throughput (k tokens / s)},
+        xtick={1,2,3,4,5,6,7},
+        xticklabels={4$\times$A100, v1, v2a, v2b, v3.1, v4\\prof., v4\\peak},
+        xticklabel style={font=\sffamily\tiny, align=center},
+        yticklabel style={font=\sffamily\scriptsize},
+        ymajorgrids=true,
+        grid style={dashed, cortexBorder},
+        axis lines*=left,
+        axis line style={color=cortexSlate},
+        tick style={color=cortexSlate},
+        enlarge x limits=0.11,
+        clip=false
+      ]
+        % Baseline horizontal dashed reference line
+        \draw[dashed, line width=0.8pt, color=cortexSlate]
+          (axis cs:0.45,338.85) -- (axis cs:7.55,338.85);
+        \node[anchor=south east, font=\sffamily\tiny, color=cortexSlate]
+          at (axis cs:7.55,342) {4$\times$A100 med.};
+
+        \addplot[fill=cortexLightSlate, draw=cortexNavy, line width=0.55pt]
+          coordinates {(1,338.85)};
+        \addplot[fill=cortexBlue!45, draw=cortexNavy, line width=0.55pt]
+          coordinates {(2,296.0) (3,378.0) (4,419.32) (5,480.19)};
+        \addplot[fill=cortexTeal, draw=cortexNavy, line width=0.6pt]
+          coordinates {(6,496.61)};
+        \addplot[fill=cortexAmber, draw=cortexNavy, line width=0.6pt]
+          coordinates {(7,504.31)};
+
+        \node[above, font=\sffamily\tiny\bfseries, color=cortexSlate] at (axis cs:1,338.85) {338.9};
+        \node[above, font=\sffamily\tiny\bfseries, color=cortexNavy] at (axis cs:2,296.0) {296};
+        \node[above, font=\sffamily\tiny\bfseries, color=cortexNavy] at (axis cs:3,378.0) {378};
+        \node[above, font=\sffamily\tiny\bfseries, color=cortexNavy] at (axis cs:4,419.32) {419.3};
+        \node[above, font=\sffamily\tiny\bfseries, color=cortexNavy] at (axis cs:5,480.19) {480.2};
+        \node[above, font=\sffamily\tiny\bfseries, color=cortexTeal] at (axis cs:6,496.61) {496.6};
+        \node[above, font=\sffamily\tiny\bfseries, color=cortexAmber] at (axis cs:7,504.31) {504.3};
+      \end{axis}
+    \end{tikzpicture}
+    \caption{Throughput ladder ($B{=}256$, $T{=}1{,}024$).}
+    \label{fig:ladder-sub}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+        ybar stacked,
+        width=0.66\linewidth,
+        height=5.65cm,
+        bar width=30pt,
+        ymin=0, ymax=700,
+        ylabel={\sffamily\footnotesize Kernel Sum (ms / step)},
+        xtick={1,2},
+        xticklabels={\texttt{v2b}\\(619.7 ms), \texttt{v3.1}\\(535.4 ms)},
+        xticklabel style={font=\sffamily\scriptsize, align=center},
+        yticklabel style={font=\sffamily\scriptsize},
+        ymajorgrids=true,
+        grid style={dashed, cortexBorder},
+        axis lines*=left,
+        axis line style={color=cortexSlate},
+        tick style={color=cortexSlate},
+        enlarge x limits=0.45,
+        legend style={
+          at={(1.04,0.5)},
+          anchor=west,
+          font=\sffamily\tiny,
+          draw=cortexBorder,
+          fill=white,
+          row sep=-1pt,
+          /tikz/every even column/.append style={column sep=2pt}
+        },
+        legend cell align={left},
+        reverse legend
+      ]
+        \addplot[fill=cortexNavy, draw=white, line width=0.25pt]
+          coordinates {(1,171.6) (2,177.4)}; \addlegendentry{GEMM}
+        \addplot[fill=cortexBlue, draw=white, line width=0.25pt]
+          coordinates {(1,119.8) (2,119.0)}; \addlegendentry{Triton}
+        \addplot[fill=cortexTeal, draw=white, line width=0.25pt]
+          coordinates {(1,123.4) (2,90.0)};  \addlegendentry{Elem}
+        \addplot[fill=cortexAmber, draw=white, line width=0.25pt]
+          coordinates {(1,85.9)  (2,77.6)};  \addlegendentry{GDN2}
+        \addplot[fill=cortexCoral, draw=white, line width=0.25pt]
+          coordinates {(1,47.1)  (2,31.1)};  \addlegendentry{Sparse}
+        \addplot[fill=cortexPurple, draw=white, line width=0.25pt]
+          coordinates {(1,29.5)  (2,0.0)};   \addlegendentry{LigerCE}
+        \addplot[fill=cortexSlate, draw=white, line width=0.25pt]
+          coordinates {(1,25.9)  (2,23.5)};  \addlegendentry{Other}
+        \addplot[fill=cortexBlue!40, draw=white, line width=0.25pt]
+          coordinates {(1,11.8)  (2,12.0)};  \addlegendentry{FA4}
+        \addplot[fill=cortexTeal!40, draw=white, line width=0.25pt]
+          coordinates {(1,4.7)   (2,4.8)};   \addlegendentry{MoLA}
+
+        \node[above, font=\sffamily\scriptsize\bfseries, color=cortexNavy]
+          at (axis cs:1,622) {619.7};
+        \node[above, font=\sffamily\scriptsize\bfseries, color=cortexTeal]
+          at (axis cs:2,538) {535.4};
+      \end{axis}
+    \end{tikzpicture}
+    \caption{Stacked kernel breakdown (\texttt{v2b} vs.\ \texttt{v3.1}).}
+    \label{fig:kernel-sub}
+  \end{subfigure}
+  \caption{Single-GPU NVIDIA B300 SXM6 AC training throughput and kernel profiling. \textbf{(a)}~Iterative optimization progresses from ${\sim}296\text{k tok/s}$ (\texttt{v1}) to $496{,}611\text{ tok/s}$ profiled and $504{,}311\text{ tok/s}$ peak (\texttt{v4}), beating the $4\times$ A100-80GB median by $1.47\times$. \textbf{(b)}~Transitioning from \texttt{v2b} to \texttt{v3.1} eliminates $84.3\text{ ms/step}$ in summed kernel time by removing LigerCE ($-29.5\text{ ms}$), cutting elementwise overhead ($-33.4\text{ ms}$), accelerating sparse routing ($-16.0\text{ ms}$), and coalescing SWGDN2 ($-8.3\text{ ms}$).}
+  \label{fig:throughput-kernels}
+\end{figure}
+
+\subsection{Custom Kernel Optimizations}
+\label{sec:kernels}
+
+Table~\ref{tab:kernels} isolates the primary micro-kernel improvements responsible for the $1.68\times$ gain from \texttt{v1} to \texttt{v4}. Replacing Liger-Kernel~\cite{liger_repo} fused cross-entropy with \texttt{reduction=none} ($150.5\text{ ms}$) first by $3\times$ chunked \texttt{mean} reduction ($85.6\text{ ms}$) and ultimately by the QuACK cross-entropy kernel~\cite{quack_repo} ($16.9\text{ ms}$ vs.\ $29.5\text{ ms}$ Liger kernel time) eliminated the largest single memory-bound bottleneck. On the sequence-mixing side, removing global atomics and vectorizing unit-stride loads accelerated SWGDN2 backward from $89.3\text{ ms}$ to $21.4\text{ ms}$ ($4.17\times$) and forward from $18.9\text{ ms}$ to $8.5\text{ ms}$ ($2.2\times$). On UltraMemV2, fusing TDQKR gather-dot cut latency by $3.1\times$ ($1.23 \to 0.40\text{ ms}$), single-pass FP16 radix bias+top-$k$ cut selection by $1.39\times$ ($4.88 \to 3.50\text{ ms}$), and scaling the \texttt{OrthoInj} backward launch grid from $128$ to $1{,}024$ CTAs trimmed execution from $7.5\text{ ms}$ to ${<}6.4\text{ ms}$.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Key custom and library kernel latency reductions on $1\times$ NVIDIA B300 SXM6 AC.}
+  \label{tab:kernels}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{@{}lrrrL@{}}
+    \toprule
+    \textbf{Kernel / Stage} & \textbf{Before} & \textbf{After} & \textbf{Speedup} & \textbf{Technique} \\
+    \midrule
+    HiSA Attention (FA4) & --- & $3.16\text{ ms}$ & --- & Direct FlashAttention-4 call returning $(o_{\text{tok}}, \text{lse}_{\text{tok}})$ \\
+    Cross-Entropy (path) & $150.5\text{ ms}$ & $85.6\text{ ms}$ & $1.76\times$ & Liger CE \texttt{none} $\to$ $3\times$ Liger \texttt{mean}~\cite{liger_repo} \\
+    Cross-Entropy (kernel) & $29.5\text{ ms}$ & $16.9\text{ ms}$ & $1.75\times$ & Liger CE kernel $\to$ QuACK CE kernel~\cite{quack_repo} \\
+    SWGDN2 backward & $89.3\text{ ms}$ & $21.4\text{ ms}$ & $4.17\times$ & Zero-atomic, vectorized unit-stride backward \\
+    SWGDN2 forward & $18.9\text{ ms}$ & $8.5\text{ ms}$ & $2.2\times$ & Coalesced BTHD + vectorized unit-stride forward \\
+    TDQKR gather-dot & $1.23\text{ ms}$ & $0.40\text{ ms}$ & $3.1\times$ & Fused gather-dot over $k_0{=}32$ sub-key pairs \\
+    Bias + top-$k$ & $4.88\text{ ms}$ & $3.50\text{ ms}$ & $1.39\times$ & 1-pass FP16 radix bias+top-$k$ vs.\ reference \\
+    OrthoInj backward & $7.5\text{ ms}$ & ${<}6.4\text{ ms}$ & ${>}1.17\times$ & Grid scaling $128 \to 1{,}024$ CTAs \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{Controlled B300 Precision Shootout (BF16 vs.\ FP8 vs.\ MXFP8)}
+\label{sec:gemm}
+
+Although B300 exposes $2\times$ higher dense tensor-core peak throughput in FP8 ($4{,}500\text{ TFLOPS}$) than BF16 ($2{,}250\text{ TFLOPS}$), quantization and scaling overheads vary sharply with matrix aspect ratio in a narrow ($D_{\text{stream}}=1{,}024$) backbone. We benchmarked all three core linear shapes plus sparse UltraMemV2 table operations in isolation (Table~\ref{tab:gemm}).
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Controlled NVIDIA B300 SXM6 AC precision shootout comparing BF16, FP8 rowwise, MXFP8 eager, and MXFP8 compiled across core linear GEMMs and sparse UltraMemV2 operators. Speedups are relative to BF16.}
+  \label{tab:gemm}
+  \footnotesize
+  \resizebox{\linewidth}{!}{\begin{tabular}{@{}lrrrrrr@{}}
+    \toprule
+    \textbf{Operator / Shape} & \textbf{Fwd BF16} & \textbf{Fwd MXFP8} & \textbf{F+B BF16} & \textbf{F+B FP8 Row} & \textbf{F+B MXFP8 Eag.} & \textbf{F+B MXFP8 Comp.} \\
+    \midrule
+    \texttt{gate\_up} ($262144{\times}1024{\to}5376$) & $1.61\text{ ms}$ & $1.13\text{ ms}$ ($1.42\times$) & $5.87\text{ ms}$ & $5.83\text{ ms}$ ($1.01\times$) & $5.42\text{ ms}$ ($1.08\times$) & $5.18\text{ ms}$ ($1.13\times$) \\
+    \texttt{down} ($262144{\times}2688{\to}1024$) & $0.83\text{ ms}$ & $0.93\text{ ms}$ ($0.89\times$) & $2.67\text{ ms}$ & $2.71\text{ ms}$ ($0.99\times$) & $3.09\text{ ms}$ ($0.86\times$) & $2.95\text{ ms}$ ($0.91\times$) \\
+    \texttt{lm\_head} ($32768{\times}1024{\to}49152$) & $1.83\text{ ms}$ & $1.18\text{ ms}$ ($1.54\times$) & $6.96\text{ ms}$ & $5.73\text{ ms}$ ($1.21\times$) & $6.01\text{ ms}$ ($1.16\times$) & $5.66\text{ ms}$ ($1.23\times$) \\
+    \midrule
+    \multicolumn{7}{@{}l}{\sffamily\scriptsize\bfseries\color{cortexSlate}Sparse UltraMemV2 Table Ops (FP8 vs.\ BF16)} \\
+    \texttt{gather} (forward) & $1.12\text{ ms}$ & \multicolumn{5}{l}{$1.10\text{ ms}$ FP8 (virtually parity; latency/bandwidth bound)} \\
+    \texttt{dwt} (backward scatter) & $1.51\text{ ms}$ & \multicolumn{5}{l}{$1.96\text{ ms}$ FP8 (dequant/requant regression vs.\ BF16)} \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\takeaway{Empirical Precision Takeaway}{Blindly casting every operator to FP8 hurts narrow-output projections and sparse updates. Compiled MXFP8 accelerates wide-output GEMMs---\texttt{lm\_head} by $1.23\times$ ($1.54\times$ fwd) and \texttt{gate\_up} by $1.13\times$ ($1.42\times$ fwd)---yet \emph{regresses} \texttt{down} to $0.91\times$ ($0.86\times$ eager) and slows sparse UltraMemV2 \texttt{dwt} backward from $1.51\text{ ms}$ to $1.96\text{ ms}$. Selective BF16 retention preserves both speed and numerical fidelity.}
+
+\subsection{Live Pretraining Stability Diagnostics (B300 \texttt{v4})}
+
+Over Steps~35{,}620--35{,}940 on B300 \texttt{v4} (reaching $9.42\text{B}$ total tokens), live telemetry shows steady convergence with zero gradient spikes or routing collapse:
+\begin{itemize}
+  \setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item \textbf{Language-Modeling Loss (\texttt{LML}):} Mean $2.229$ ($\text{PPL}\approx 9.3$), down steadily from $2.288$ during Steps~30k--32k, hitting a window low of $1.954$ ($\text{PPL}\approx 7.1$) at Step~35{,}840.
+  \item \textbf{Gradient Norms:} Dense core norm $\texttt{gCore} \in [0.04,\, 0.11]$; sparse router norm $\texttt{gRtr} \in [0.14,\, 0.48]$.
+  \item \textbf{Memory Load Balance:} Normalized routing entropy $\texttt{MemEnt} \in [0.9938,\, 0.9961]$ (near-ideal uniform utilization) with maximum slot load $\texttt{MaxLd} \in [3.66\times,\, 6.36\times]$ tightly hovering around the $6.0\times$ target cap under auxiliary-loss-free bias balancing.
+\end{itemize}
+
+% =============================================================================
+\section{Early Empirical Evaluation and Test-Time Depth Scaling}
+% =============================================================================
+
+All metrics reported in this section are measured on \emph{early constant-peak-LR Stage~1 checkpoints} (${\le}8.13\text{B}$ tokens; full-split benchmarks at $7.86\text{B}$ tokens, representing just $3.9\%$ of the $200\text{B}$ total pretraining budget and evaluated prior to WSD cooldown or S3/S4 depth annealing). Accordingly, these evaluations serve to verify training health and test-time loop scaling rather than final converged model capability.
+
+\subsection{Fixed Held-Out Validation Loss Trajectory (\texorpdfstring{$0.92\text{B} \to 8.13\text{B}$}{0.92B to 8.13B} Tokens)}
+
+We evaluate identical weights at three inference depths on a fixed held-out validation set under constant peak LR: \textbf{low ($8\text{L}$)}, \textbf{medium ($16\text{L}$)}, and \textbf{high ($24\text{L}$, extrapolated beyond the Stage~1 loop distribution, tracked from $1.57\text{B}$ tokens onward)}. At Step~500 ($0.13\text{B}$ tokens), the initial checkpoint sits at $4.3836$ ($8\text{L}$) and $4.4180$ ($16\text{L}$), where the extra iterations initially lag slightly before the core learns loop-conditioned refinement. By $0.92\text{B}$ tokens, $16\text{L}$ crosses below $8\text{L}$ ($3.4133$ vs.\ $3.4225$, $\Delta=-0.0092$) and widens its advantage monotonically to $2.9372$ vs.\ $2.9604$ ($\Delta=-0.0232$) at $8.13\text{B}$ tokens.
+
+Equally striking is the behavior of the \emph{extrapolated} $24\text{L}$ trajectory (Figure~\ref{fig:valloss}, Table~\ref{tab:valloss}): although never trained at $24\text{L}$ in Stage~1, its excess loss relative to $8\text{L}$ collapses by $85.4\%$, dropping from $+0.2926$ nats at $1.57\text{B}$ tokens ($3.5370$ vs.\ $3.2444$) down to just $+0.0427$ nats at $8.13\text{B}$ tokens ($3.0031$ vs.\ $2.9604$). A sharp stabilization transition occurs between $3.01\text{B}$ and $3.80\text{B}$ tokens ($3.5172 \to 3.1779$), consistent with the step-RMS contraction gate learning convergent fixed-point dynamics.
+
+% -----------------------------------------------------------------------------
+% FIGURE 5: PGFPlots Held-Out Validation Loss Trajectory
+% -----------------------------------------------------------------------------
+\begin{figure}[!htbp]
+  \centering
+  \begin{tikzpicture}
+    \begin{axis}[
+      width=0.94\linewidth,
+      height=6.2cm,
+      xmin=0.65, xmax=9.05,
+      ymin=2.87, ymax=3.62,
+      xlabel={\sffamily\small Pretraining Tokens Seen (Billions, Constant Peak LR)},
+      ylabel={\sffamily\small Held-Out Validation Loss (nats)},
+      xtick={1,2,3,4,5,6,7,8},
+      xticklabels={1B,2B,3B,4B,5B,6B,7B,8B},
+      ytick={2.9,3.0,3.1,3.2,3.3,3.4,3.5,3.6},
+      xticklabel style={font=\sffamily\scriptsize},
+      yticklabel style={font=\sffamily\scriptsize},
+      grid=both,
+      major grid style={dashed, cortexBorder},
+      minor grid style={dotted, cortexBorder!50},
+      axis lines*=left,
+      axis line style={color=cortexSlate},
+      tick style={color=cortexSlate},
+      legend style={
+        at={(0.98,0.97)},
+        anchor=north east,
+        font=\sffamily\scriptsize,
+        draw=cortexBorder,
+        fill=white,
+        fill opacity=0.95
+      },
+      legend cell align={left}
+    ]
+      % low (8L)
+      \addplot[color=cortexBlue, line width=1.4pt, mark=*, mark size=2.1pt] coordinates {
+        (0.92,3.4225) (1.57,3.2444) (2.23,3.1354) (3.01,3.0963)
+        (3.80,3.0476) (4.33,3.0066) (5.11,3.0038) (5.90,3.0116)
+        (6.68,2.9783) (7.47,2.9747) (8.13,2.9604)
+      };
+      \addlegendentry{low ($8\text{L}$) \;\;[step 500, 0.13B: $4.3836$]}
+
+      % medium (16L)
+      \addplot[color=cortexTeal, line width=1.4pt, mark=square*, mark size=2.0pt] coordinates {
+        (0.92,3.4133) (1.57,3.2234) (2.23,3.1197) (3.01,3.0765)
+        (3.80,3.0228) (4.33,2.9885) (5.11,2.9825) (5.90,2.9831)
+        (6.68,2.9513) (7.47,2.9536) (8.13,2.9372)
+      };
+      \addlegendentry{medium ($16\text{L}$) \;\;[step 500, 0.13B: $4.4180$]}
+
+      % high (24L, extrapolated)
+      \addplot[color=cortexCoral, line width=1.35pt, dashed, mark=triangle*, mark size=2.4pt,
+               mark options={solid}] coordinates {
+        (1.57,3.5370) (2.23,3.4943) (3.01,3.5172) (3.80,3.1779)
+        (4.33,3.1991) (5.11,3.1339) (5.90,3.0754) (6.68,3.0221)
+        (7.47,3.0228) (8.13,3.0031)
+      };
+      \addlegendentry{high ($24\text{L}$, extrapolated from 1.57B)}
+
+      % Annotation of extrapolation gap closing
+      \draw[<->, line width=0.8pt, color=cortexCoral]
+        (axis cs:1.57,3.255) -- (axis cs:1.57,3.526);
+      \node[left, font=\sffamily\tiny\bfseries, color=cortexCoral, fill=white, inner sep=1pt]
+        at (axis cs:1.52,3.39) {$+0.2926$};
+
+      % Sharp drop annotation 3.01 -> 3.80B
+      \node[right, font=\sffamily\tiny, color=cortexSlate, align=left]
+        at (axis cs:3.92,3.36) {Fixed-point\\stabilization};
+      \draw[->, line width=0.65pt, color=cortexSlate]
+        (axis cs:3.89,3.36) -- (axis cs:3.44,3.34);
+
+      % Right-side terminal labels
+      \node[right, font=\sffamily\tiny\bfseries, color=cortexCoral]
+        at (axis cs:8.20,3.015) {3.0031 (24L)};
+      \node[right, font=\sffamily\tiny\bfseries, color=cortexBlue]
+        at (axis cs:8.20,2.964) {2.9604 (8L)};
+      \node[right, font=\sffamily\tiny\bfseries, color=cortexTeal]
+        at (axis cs:8.20,2.922) {2.9372 (16L)};
+    \end{axis}
+  \end{tikzpicture}
+  \caption{Fixed held-out validation loss trajectory from $0.92\text{B}$ to $8.13\text{B}$ tokens under constant peak learning rate (Stage~1). Medium depth ($16\text{L}$) consistently outperforms low depth ($8\text{L}$) across the entire window, while the extrapolated high depth ($24\text{L}$) shrinks its gap to $8\text{L}$ from $+0.2926$ nats ($1.57\text{B}$) to $+0.0427$ nats ($8.13\text{B}$). Initial Step~500 ($0.13\text{B}$) values ($8\text{L}=4.3836$, $16\text{L}=4.4180$) lie above the vertical axis range.}
+  \label{fig:valloss}
+\end{figure}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Exact fixed held-out validation loss values (nats) across Stage~1 constant-peak-LR checkpoints.}
+  \label{tab:valloss}
+  \scriptsize
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{@{}lrrrrrrrrrrrr@{}}
+    \toprule
+    \textbf{Depth} & \textbf{0.13B} & \textbf{0.92B} & \textbf{1.57B} & \textbf{2.23B} & \textbf{3.01B} & \textbf{3.80B} & \textbf{4.33B} & \textbf{5.11B} & \textbf{5.90B} & \textbf{6.68B} & \textbf{7.47B} & \textbf{8.13B} \\
+    \midrule
+    low ($8\text{L}$) & $4.3836$ & $3.4225$ & $3.2444$ & $3.1354$ & $3.0963$ & $3.0476$ & $3.0066$ & $3.0038$ & $3.0116$ & $2.9783$ & $2.9747$ & $2.9604$ \\
+    medium ($16\text{L}$) & $4.4180$ & $3.4133$ & $3.2234$ & $3.1197$ & $3.0765$ & $3.0228$ & $2.9885$ & $2.9825$ & $2.9831$ & $2.9513$ & $2.9536$ & $\mathbf{2.9372}$ \\
+    high ($24\text{L}$, extrap.) & --- & --- & $3.5370$ & $3.4943$ & $3.5172$ & $3.1779$ & $3.1991$ & $3.1339$ & $3.0754$ & $3.0221$ & $3.0228$ & $3.0031$ \\
+    \midrule
+    $\Delta (16\text{L} - 8\text{L})$ & $+0.0344$ & $-0.0092$ & $-0.0210$ & $-0.0157$ & $-0.0198$ & $-0.0248$ & $-0.0181$ & $-0.0213$ & $-0.0285$ & $-0.0270$ & $-0.0211$ & $-0.0232$ \\
+    $\Delta (24\text{L} - 8\text{L})$ & --- & --- & $+0.2926$ & $+0.3589$ & $+0.4209$ & $+0.1303$ & $+0.1925$ & $+0.1301$ & $+0.0638$ & $+0.0438$ & $+0.0481$ & $+0.0427$ \\
+    \bottomrule
+  \end{tabular}%
+  }
+\end{table}
+
+\subsection{Pre-B300 Checkpoint Full-Split Benchmarks (\texorpdfstring{$7.86\text{B}$}{7.86B} Tokens)}
+
+Prior to migrating to B300, we ran comprehensive evaluations across the \emph{complete official evaluation splits} ($n=\text{ALL}$, zero sub-sampling) on the $4\times$ A100 checkpoint at $7.86\text{B}$ tokens ($3.9\%$ of the $200\text{B}$ budget), comparing $8\text{L}$ vs.\ $16\text{L}$ test-time loop execution.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Full-split multi-domain perplexity (PPL) and bits-per-byte (BPB) at $7.86\text{B}$ tokens ($3.9\%$ of $200\text{B}$ budget, pre-B300 $4\times$ A100 checkpoint, constant peak LR).}
+  \label{tab:ppl}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{@{}Lrrrrr@{}}
+    \toprule
+    \textbf{Benchmark (Split)} & \textbf{Eval Size} & \textbf{8L (PPL / BPB)} & \textbf{16L (PPL / BPB)} & \textbf{$\Delta$ PPL (\%)} & \textbf{Domain} \\
+    \midrule
+    WikiText-2 (test) & $321{,}076$ tok & $34.05$ / $1.2663$ & $\mathbf{33.45}$ / $\mathbf{1.2598}$ & $\mathbf{-1.8\%}$ & General language \\
+    GSM8K Math (test) & $256{,}627$ tok & $8.96$ / $1.1127$ & $\mathbf{8.26}$ / $\mathbf{1.0717}$ & $\mathbf{-7.8\%}$ & Math reasoning \\
+    HumanEval Code (test) & $32{,}074$ tok & $5.18$ / $0.7335$ & $\mathbf{5.08}$ / $\mathbf{0.7249}$ & $\mathbf{-1.9\%}$ & Python code \\
+    LAMBADA-OpenAI (test) & $5{,}153$ items & $27.65$ / --- & $\mathbf{23.50}$ / --- & $\mathbf{-15.0\%}$ & Long-range narrative \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Full-split zero-shot accuracy benchmarks at $7.86\text{B}$ tokens ($3.9\%$ of $200\text{B}$ budget, all official splits). Paired values report raw / normalized accuracy percentages where both are standard.}
+  \label{tab:zeroshot}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{@{}Lrrrr@{}}
+    \toprule
+    \textbf{Benchmark (Split)} & \textbf{$N$ (Full)} & \textbf{8L (\%)} & \textbf{16L (\%)} & \textbf{$\Delta$ (16L $-$ 8L, pts)} \\
+    \midrule
+    ARC-Easy (test) & $2{,}376$ & $53.16$ / $47.43$ & $\mathbf{53.83}$ / $\mathbf{48.86}$ & $+0.67$ / $+1.43$ \\
+    ARC-Challenge (test) & $1{,}172$ & $22.87$ / $25.60$ & $\mathbf{24.06}$ / $\mathbf{26.02}$ & $+1.19$ / $+0.42$ \\
+    PIQA (val) & $1{,}838$ & $60.07$ / $58.98$ & $\mathbf{60.88}$ / $\mathbf{59.41}$ & $+0.81$ / $+0.43$ \\
+    WinoGrande (val) & $1{,}267$ & $49.57$ / $48.93$ & $\mathbf{50.75}$ / $\mathbf{50.20}$ & $+1.18$ / $+1.27$ \\
+    BoolQ (val) & $3{,}270$ & $\mathbf{61.35}$ / $\mathbf{62.20}$ & $61.04$ / $62.17$ & $-0.31$ / $-0.03$ \\
+    HellaSwag (val) & $10{,}042$ & $28.45$ / $30.83$ & $\mathbf{28.77}$ / $\mathbf{31.25}$ & $+0.32$ / $+0.42$ \\
+    LAMBADA-OpenAI (test) & $5{,}153$ & $19.85$ & $\mathbf{21.11}$ & $+1.26$ \\
+    MMLU All 57 (test) & $14{,}042$ & $\mathbf{26.22}$ & $25.65$ & $-0.57$ \\
+    \quad\textit{-- MMLU STEM subset} & $3{,}153$ & $\mathbf{28.42}$ & $27.72$ & $-0.70$ \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+% -----------------------------------------------------------------------------
+% FIGURE 6: PGFPlots 8L -> 16L Test-Time Depth Scaling Deltas
+% -----------------------------------------------------------------------------
+\begin{figure}[!htbp]
+  \centering
+  \begin{subfigure}[t]{0.42\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+        xbar,
+        width=\linewidth,
+        height=5.45cm,
+        bar width=14pt,
+        xmin=-22.5, xmax=1.2,
+        xlabel={\sffamily\footnotesize Relative PPL Change, $16\text{L}$ vs.\ $8\text{L}$ (\%)},
+        ytick={1,2,3,4},
+        yticklabels={WikiText-2, HumanEval, GSM8K Math, LAMBADA},
+        yticklabel style={font=\sffamily\scriptsize},
+        xticklabel style={font=\sffamily\scriptsize},
+        xmajorgrids=true,
+        grid style={dashed, cortexBorder},
+        axis x line*=bottom,
+        axis y line*=right,
+        axis line style={color=cortexSlate},
+        tick style={color=cortexSlate},
+        enlarge y limits=0.22,
+        clip=false
+      ]
+        \draw[line width=0.8pt, color=cortexNavy] (axis cs:0,0.4) -- (axis cs:0,4.6);
+        \addplot[fill=cortexTeal, draw=cortexNavy, line width=0.55pt] coordinates {
+          (-1.8,1) (-1.9,2) (-7.8,3) (-15.0,4)
+        };
+        \node[left, font=\sffamily\tiny\bfseries, color=cortexNavy] at (axis cs:-1.8,1) {$-1.8\%$ (34.05$\to$33.45)};
+        \node[left, font=\sffamily\tiny\bfseries, color=cortexNavy] at (axis cs:-1.9,2) {$-1.9\%$ (5.18$\to$5.08)};
+        \node[left, font=\sffamily\tiny\bfseries, color=cortexNavy] at (axis cs:-7.8,3) {$-7.8\%$ (8.96$\to$8.26)};
+        \node[left, font=\sffamily\tiny\bfseries, color=cortexTeal] at (axis cs:-15.0,4) {$-15.0\%$};
+        \node[below, font=\sffamily\tiny, color=cortexSlate] at (axis cs:-10.2,3.62) {(27.65$\to$23.50)};
+      \end{axis}
+    \end{tikzpicture}
+    \caption{Multi-domain perplexity reduction (lower is better).}
+    \label{fig:depth-ppl}
+  \end{subfigure}
+  \hfill
+  \begin{subfigure}[t]{0.56\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+        ybar,
+        width=\linewidth,
+        height=5.45cm,
+        bar width=6.2pt,
+        ymin=-0.95, ymax=1.82,
+        ylabel={\sffamily\footnotesize Zero-Shot $\Delta$ (16L $-$ 8L, pts)},
+        xtick={1,2,3,4,5,6,7,8},
+        xticklabels={ARC-E, ARC-C, PIQA, WinoG, BoolQ, HellaS, LAMB., MMLU},
+        xticklabel style={font=\sffamily\tiny, rotate=20, anchor=east},
+        yticklabel style={font=\sffamily\scriptsize},
+        ymajorgrids=true,
+        grid style={dashed, cortexBorder},
+        axis lines*=left,
+        axis line style={color=cortexSlate},
+        tick style={color=cortexSlate},
+        enlarge x limits=0.09,
+        legend style={
+          at={(0.98,0.98)},
+          anchor=north east,
+          font=\sffamily\tiny,
+          draw=cortexBorder,
+          fill=white
+        },
+        legend columns=2,
+        clip=false
+      ]
+        \draw[line width=0.8pt, color=cortexNavy] (axis cs:0.4,0) -- (axis cs:8.6,0);
+
+        % Primary raw accuracy delta (paired tasks shifted left)
+        \addplot[fill=cortexBlue, draw=cortexNavy, line width=0.45pt, bar shift=-3.4pt] coordinates {
+          (1,0.67) (2,1.19) (3,0.81) (4,1.18) (5,-0.31) (6,0.32)
+        };
+        \addlegendentry{Raw acc.\ $\Delta$}
+
+        % Secondary normalized accuracy delta (paired tasks shifted right)
+        \addplot[fill=cortexAmber, draw=cortexNavy, line width=0.45pt, bar shift=3.4pt] coordinates {
+          (1,1.43) (2,0.42) (3,0.43) (4,1.27) (5,-0.03) (6,0.42)
+        };
+        \addlegendentry{Norm.\ acc.\ $\Delta$}
+
+        % Single-metric tasks centered directly on tick
+        \addplot[fill=cortexBlue, draw=cortexNavy, line width=0.45pt, bar shift=0pt, forget plot] coordinates {
+          (7,1.26) (8,-0.57)
+        };
+
+        % Direct annotations for key peaks and negatives
+        \node[above, font=\sffamily\tiny, color=cortexAmber] at (axis cs:1.18,1.43) {$+1.43$};
+        \node[above, font=\sffamily\tiny, color=cortexBlue] at (axis cs:1.82,1.19) {$+1.19$};
+        \node[above, font=\sffamily\tiny, color=cortexAmber] at (axis cs:4.18,1.27) {$+1.27$};
+        \node[above, font=\sffamily\tiny, color=cortexBlue] at (axis cs:7.00,1.26) {$+1.26$};
+        \node[below, font=\sffamily\tiny, color=cortexCoral] at (axis cs:4.82,-0.31) {$-0.31$};
+        \node[below, font=\sffamily\tiny, color=cortexCoral] at (axis cs:8.00,-0.57) {$-0.57$};
+      \end{axis}
+    \end{tikzpicture}
+    \caption{Full-split zero-shot accuracy deltas ($N{=}$ all official items).}
+    \label{fig:depth-zs}
+  \end{subfigure}
+  \caption{Test-time depth scaling ($8\text{L} \to 16\text{L}$) on the $7.86\text{B}$-token pre-B300 checkpoint ($3.9\%$ of the $200\text{B}$ budget). \textbf{(a)}~Doubling recurrent depth reduces perplexity across every evaluated domain, with the sharpest gains on long-range narrative completion (LAMBADA, $-15.0\%$) and multi-step arithmetic reasoning (GSM8K, $-7.8\%$). \textbf{(b)}~Zero-shot accuracy rises on 6 of 8 official benchmarks ($+0.32$ to $+1.43\text{ pts}$), while BoolQ ($-0.31/-0.03$) and MMLU ($-0.57$, near chance at $3.9\%$ budget) show minor negative variance.}
+  \label{fig:depth-scaling}
+\end{figure}
+
+\paragraph{Interpreting the Scaling Pattern.}
+Across the four perplexity suites (Table~\ref{tab:ppl}, Figure~\ref{fig:depth-scaling}a), extra recurrent depth yields disproportionately large reductions on tasks requiring multi-hop context synthesis: \textbf{LAMBADA-OpenAI} drops by $-15.0\%$ ($27.65 \to 23.50$) and \textbf{GSM8K Math} drops by $-7.8\%$ ($8.96 \to 8.26$, BPB $1.1127 \to 1.0717$), compared with more modest $-1.8\%$ and $-1.9\%$ improvements on locally predictable WikiText-2 and HumanEval sequences. On zero-shot multiple-choice tasks (Table~\ref{tab:zeroshot}, Figure~\ref{fig:depth-zs}), $16\text{L}$ improves \textbf{ARC-Easy} ($+0.67/+1.43$), \textbf{ARC-Challenge} ($+1.19/+0.42$), \textbf{PIQA} ($+0.81/+0.43$), \textbf{WinoGrande} ($+1.18/+1.27$), \textbf{HellaSwag} ($+0.32/+0.42$), and \textbf{LAMBADA-OpenAI} accuracy ($+1.26\text{ pts}$). The two exceptions---BoolQ ($-0.31 / -0.03\text{ pts}$, virtually flat on normalized scoring) and MMLU ($26.22\% \to 25.65\%$, still close to 4-way random chance at $3.9\%$ of pretraining tokens, with STEM at $28.42\% \to 27.72\%$)---are expected before large-scale factual consolidation completes inside the $11.50\text{B}$ sparse memory tables.
+
+% =============================================================================
+\section{Limitations, Roadmap, and Release Status}
+% =============================================================================
+
+\paragraph{Current Limitations.}
+Four technical constraints qualify the results in this report:
+\begin{enumerate}
+  \setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item \textbf{Early Pretraining Horizon:} Full-split benchmarks ($7.86\text{B}$ tokens) and validation curves ($8.13\text{B}$ tokens) reflect less than $5\%$ of the planned $200\text{B}$-token budget, evaluated under an un-decayed constant peak learning rate.
+  \item \textbf{Fixed Stage~1 ECHO Depth:} Stage~1 uses fixed \textbf{ECHO-1} ($\texttt{dds\_depth}=1$) on $12.5\%$ of each batch; deeper dynamic-depth schedules (\textbf{ECHO-1.5} at depth $3$ and \textbf{ECHO-2} at depth $7$) are not yet activated.
+  \item \textbf{Extrapolated Deep Unrolling:} At $8.13\text{B}$ tokens, the extrapolated $24\text{L}$ setting still trails $8\text{L}$ by $+0.0427$ nats prior to dedicated \texttt{S3-24L} / \texttt{S4-26L} depth annealing.
+  \item \textbf{Selective Quantization Overhead:} As quantified in \S\ref{sec:gemm}, low-precision FP8/MXFP8 yields substantial speedups on wide-output projections (\texttt{lm\_head}, \texttt{gate\_up}) but regresses on narrow \texttt{down} projections and sparse UltraMemV2 \texttt{dwt} backward scatter on B300.
+\end{enumerate}
+
+\paragraph{Planned Pretraining Roadmap.}
+Stage~1 continues on $1\times$ NVIDIA B300 SXM6 AC at constant peak LR toward $110\text{B}$ tokens (processing ${\sim}35.8\text{B}$ tokens per 20-hour window at ${\sim}\$0.63/\text{1B}$ tokens). Subsequent stages (Stages~2--4, reaching $200\text{B}$ total tokens) will transition from fixed ECHO-1 to dynamic-depth ECHO-1.5(3) and ECHO-2(7), followed by the final $20\%$ $(1-\sqrt{t})$ WSD cooldown with \texttt{S3-24L} and \texttt{S4-26L} depth annealing to align deep test-time loop execution with training dynamics.
+
+\statusbox{Model is currently in active Stage~1 pretraining phase; final pretrained model weights, tokenizer, architecture code, and optimization recipes will be fully open-sourced soon at \url{https://huggingface.co/Cortex-Intelligence/Cortex-OSS-Flash-1.0}.}
+
+% =============================================================================
+% References (Strictly Verified Bibliography)
+% =============================================================================
+\small
+\begin{thebibliography}{12}
+  \setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
+
+  \bibitem{zhou2026echo}
+  Y.~Zhou, J.~Shang, T.~Wang, C.~Zheng, Z.~Liu, W.~Chang, S.~Wang, and D.~Yu.
+  \newblock ECHO: Efficient Causal Self-Recursion Beyond Auxiliary Multi-Token Prediction.
+  \newblock \emph{arXiv preprint arXiv:2610.24766}, 2026.
+  \newblock \url{https://arxiv.org/abs/2610.24766}.
+
+  \bibitem{cheng2026engram}
+  X.~Cheng, R.~Tian, W.~Zeng, D.~Dai, Q.~Chen, B.~Wang, et~al.
+  \newblock Conditional Memory via Scalable Lookup: A New Axis of Sparsity for Large Language Models.
+  \newblock \emph{arXiv preprint arXiv:2601.07372}, 2026.
+  \newblock \url{https://arxiv.org/abs/2601.07372}.
+
+  \bibitem{huang2025ultramemv2}
+  Z.~Huang, Y.~Bao, Q.~Min, S.~Chen, R.~Guo, H.~Huang, D.~Zhu, Y.~Zeng, B.~Wu, X.~Zhou, and S.~Qiao.
+  \newblock UltraMemV2: Memory Networks Scaling to 120B Parameters with Superior Long-Context Learning.
+  \newblock \emph{arXiv preprint arXiv:2508.18756}, 2025.
+  \newblock \url{https://arxiv.org/abs/2508.18756}.
+
+  \bibitem{huang2025ultramem}
+  Z.~Huang, Q.~Min, H.~Huang, D.~Zhu, Y.~Zeng, R.~Guo, and X.~Zhou.
+  \newblock Ultra-Sparse Memory Network.
+  \newblock In \emph{International Conference on Learning Representations (ICLR)}, 2025.
+  \newblock \emph{arXiv:2411.12364}, \url{https://arxiv.org/abs/2411.12364}.
+
+  \bibitem{yang2025gdn}
+  S.~Yang, J.~Kautz, and A.~Hatamizadeh.
+  \newblock Gated Delta Networks: Improving Mamba2 with Delta Rule.
+  \newblock In \emph{International Conference on Learning Representations (ICLR)}, 2025.
+  \newblock \emph{arXiv:2412.06464}, \url{https://arxiv.org/abs/2412.06464}.
+
+  \bibitem{zhu2025ouro}
+  R.-J.~Zhu, Z.~Wang, K.~Hua, T.~Zhang, Z.~Li, H.~Que, et~al.
+  \newblock Scaling Latent Reasoning via Looped Language Models.
+  \newblock \emph{arXiv preprint arXiv:2510.25741}, 2025.
+  \newblock \url{https://arxiv.org/abs/2510.25741}.
+
+  \bibitem{li2025normuon}
+  Z.~Li, L.~Liu, C.~Liang, W.~Chen, and T.~Zhao.
+  \newblock NorMuon: Making Muon More Efficient and Scalable.
+  \newblock \emph{arXiv preprint arXiv:2510.05491} (ICML 2026 Spotlight), 2025.
+  \newblock \url{https://arxiv.org/abs/2510.05491}.
+
+  \bibitem{deepseek2024v3}
+  DeepSeek-AI.
+  \newblock DeepSeek-V3 Technical Report.
+  \newblock \emph{arXiv preprint arXiv:2412.19437}, 2024.
+  \newblock \url{https://arxiv.org/abs/2412.19437}.
+
+  \bibitem{hu2024minicpm}
+  S.~Hu, Y.~Tu, X.~Han, C.~He, G.~Cui, X.~Long, Z.~Zheng, et~al.
+  \newblock MiniCPM: Unveiling the Potential of Small Language Models with Scalable Training Strategies.
+  \newblock \emph{arXiv preprint arXiv:2404.06395}, 2024.
+  \newblock \url{https://arxiv.org/abs/2404.06395}.
+
+  \bibitem{semianalysis_b300}
+  SemiAnalysis.
+  \newblock NVIDIA B300 Chip Architecture and Specifications (InferenceX).
+  \newblock \url{https://inferencex.semianalysis.com/chips/b300}.
+
+  \bibitem{quack_repo}
+  Dao-AILab.
+  \newblock QuACK: High-Performance GPU Kernels.
+  \newblock \url{https://github.com/Dao-AILab/quack}.
+
+  \bibitem{liger_repo}
+  LinkedIn.
+  \newblock Liger-Kernel: Efficient Triton Kernels for LLM Training.
+  \newblock \url{https://github.com/linkedin/Liger-Kernel}.
+\end{thebibliography}
+
+\end{document}

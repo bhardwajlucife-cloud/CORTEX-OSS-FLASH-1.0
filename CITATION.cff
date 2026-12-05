@@ -1,0 +1,43 @@
+cff-version: 1.2.0
+message: "If you use this technical report, figures, or architecture in your research, please cite it using the metadata below."
+type: software
+title: "Cortex-OSS-Flash-1.0: An 11.67B Dual-Axis Sparse, Reversible Looped Language Model with 170M Active Dense Parameters"
+version: "1.0-stage1-preprint"
+date-released: "2026-12-05"
+authors:
+  - family-names: "Bhardwaj"
+    given-names: "Pratyush"
+    affiliation: "Cortex Intelligence"
+repository-code: "https://github.com/bhardwajlucife-cloud/CORTEX-OSS-FLASH-1.0"
+url: "https://huggingface.co/Cortex-Intelligence/Cortex-OSS-Flash-1.0"
+abstract: >-
+  Cortex-OSS-Flash-1.0 is an ~11.67B-parameter language model that decouples factual
+  memory capacity from active computational cost by combining dual-axis conditional
+  sparse memory (1.50B Engram + 10.00B UltraMemV2, 98.5% sparse) with a 170M active
+  dense weight-tied reversible looped reasoning core (1.013 GFLOPs/token at mean 10L,
+  TBPTT=2), trained at 496,611 tok/s profiled (504,311 tok/s peak) on a single NVIDIA
+  B300 SXM6 AC GPU.
+keywords:
+  - large-language-models
+  - sparse-memory
+  - looped-transformers
+  - reversible-networks
+  - ultramemv2
+  - engram
+  - gated-deltanet
+  - echo-self-recursion
+  - normuon
+  - blackwell-b300
+preferred-citation:
+  type: report
+  title: "Cortex-OSS-Flash-1.0: An 11.67B Dual-Axis Sparse, Reversible Looped Language Model with 170M Active Dense Parameters"
+  authors:
+    - family-names: "Bhardwaj"
+      given-names: "Pratyush"
+      affiliation: "Cortex Intelligence"
+  institution:
+    name: "Cortex Intelligence"
+  year: 2026
+  month: 12
+  date-published: "2026-12-05"
+  url: "https://huggingface.co/Cortex-Intelligence/Cortex-OSS-Flash-1.0"

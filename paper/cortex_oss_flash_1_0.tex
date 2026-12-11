@@ -169,7 +169,7 @@
 \noindent
 {\sffamily\scriptsize\bfseries\color{cortexBlue}PREPRINT \;--\; CORTEX INTELLIGENCE TECHNICAL REPORT}%
 \hfill%
-{\sffamily\scriptsize\color{cortexSlate}December 5, 2026}
+{\sffamily\scriptsize\color{cortexSlate}December 11, 2026}
 
 \vspace{10pt}
 \begin{center}
@@ -195,13 +195,13 @@
     \end{center}
     \vspace{-3pt}
     \small
-    We present \textbf{Cortex-OSS-Flash-1.0}, a ${\sim}11.67\text{B}$-parameter language model that decouples factual memory capacity from active computational cost by combining \emph{dual-axis conditional sparse memory} with a \emph{weight-tied reversible looped reasoning core}. Only ${\sim}170\text{M}$ parameters ($1.5\%$) reside in the dense active backbone, while $11.50\text{B}$ parameters ($98.5\%$) sit in two complementary conditional memory tables: a $1.50\text{B}$-parameter \textbf{Engram} $N$-gram lookup table ($11.72\text{M}$ rows $\times 128$) for static local phrase retrieval, and a $10.00\text{B}$-parameter \textbf{UltraMemV2} product-key memory ($19.53\text{M}$ rows $\times 512$) queried via Tucker-Decomposed Query-Key Retrieval (TDQKR) with auxiliary-loss-free bias balancing and fused into the residual stream through an exact zero-order-hold orthogonal injection operator (\textbf{OrthoInj + ZOH}). The dense backbone pairs a $2{,}048$-wide reversible dual-stream topology ($D_{\text{stream}}=1{,}024$) with sinusoidal FiLM loop conditioning, a step-RMS contraction gate, sandwich RMSNorm, a 4-tap local sliding-window Gated DeltaNet (\textbf{SWGDN2-G1}), and hybrid sliding-window attention ($W=256$) merged online with persistent memory slots (\textbf{HiSA + MoLA}, $M=16$). During Stage~1 pretraining, the core executes stochastic shared-weight loops $K \in \{3,4,5,7\}$ ($10.00\text{L}$ mean effective depth, $\text{TBPTT}=2$) trained jointly under next-token prediction, un-detached \textbf{ECHO-1} causal self-recursion ($t+2$ on $12.5\%$ of each batch), a mid-loop exit probe, and a depth-monotonicity hinge using \textbf{NorMuon} on 29 dense 2D matrices and FP32 AdamW elsewhere. At mean $10\text{L}$, the model requires just $1.013\text{ GFLOPs/token}$. Through targeted kernel engineering on a single NVIDIA B300 SXM6 AC GPU, we scale training throughput from ${\sim}296\text{k}$ to $496{,}611\text{ tok/s}$ profiled ($504{,}311\text{ tok/s}$ peak, ${\sim}490\text{k}$ live average)---$1.47\times$ faster than a $4\times$ A100-80GB cluster ($338{,}850\text{ tok/s}$ median) at ${\sim}\$0.63$ per billion tokens. On early Stage~1 constant-peak-LR checkpoints (${\le}8.13\text{B}$ tokens, $3.9\%$ of the $200\text{B}$ budget), doubling test-time depth from $8\text{L}$ to $16\text{L}$ cuts perplexity across all four multi-domain suites (up to $-15.0\%$ on LAMBADA-OpenAI and $-7.8\%$ on GSM8K) and improves 6 of 8 full-split zero-shot benchmarks.
+    We present \textbf{Cortex-OSS-Flash-1.0}, a ${\sim}11.67\text{B}$-parameter language model that decouples factual memory capacity from active computational cost by combining \emph{dual-axis conditional sparse memory} with a \emph{weight-tied reversible looped reasoning core}. Only ${\sim}170\text{M}$ parameters ($1.5\%$) reside in the dense active backbone, while $11.50\text{B}$ parameters ($98.5\%$) sit in two complementary conditional memory tables: a $1.50\text{B}$-parameter \textbf{Engram} $N$-gram lookup table ($11.72\text{M}$ rows $\times 128$) for static local phrase retrieval, and a $10.00\text{B}$-parameter \textbf{UltraMemV2} product-key memory ($19.53\text{M}$ rows $\times 512$) queried via Tucker-Decomposed Query-Key Retrieval (TDQKR) with auxiliary-loss-free bias balancing and fused into the residual stream through an exact zero-order-hold orthogonal injection operator (\textbf{OrthoInj + ZOH}). The dense backbone pairs a $2{,}048$-wide reversible dual-stream topology ($D_{\text{stream}}=1{,}024$) with sinusoidal FiLM loop conditioning, a step-RMS contraction gate, sandwich RMSNorm, a 4-tap local sliding-window Gated DeltaNet (\textbf{SWGDN2-G1}), and hybrid sliding-window attention ($W=256$) merged online with persistent memory slots (\textbf{HiSA + MoLA}, $M=16$). At mean $10\text{L}$, the model requires just $1.013\text{ GFLOPs/token}$. Through targeted kernel engineering, we achieve $496{,}611\text{ tok/s}$ profiled on $1\times$ NVIDIA B300 SXM6 AC (${\sim}\$0.63/\text{1B}$ tokens) and $184\text{k}\text{--}188\text{k tok/s}$ lossless BF16 on $1\times$ AMD Instinct MI300X ($192\text{ GB}$ HBM3). Across Stage~1 pretraining to \textbf{$70.82\text{B}$ tokens} (Step~$270{,}153$, $35.4\%$ of the $200\text{B}$ budget), we diagnose and resolve late-stage unseen-loop drift ($32\text{L}/40\text{L}$ collapse at $41.8\text{B}$ tokens) caused by reversible $J^k$ Jacobian resonance amplified by NorMuon orthogonalization under $\text{TBPTT}\in\{4,7\}$; cutting $\text{TBPTT}\to 3$, raising the step-RMS contraction penalty $10\times$ ($0.003\to 0.03$), and stepping down the core LR multiplier ($0.20\to 0.08$) eliminates deep-loop collapse completely (GSM8K $40\text{L}$ PPL $54.22\to 8.84$, HumanEval $32\text{L}$ PPL $39.86\to 4.50$, WikiText-2 $40\text{L}$ PPL $54.79\to 36.92$) and drives every perplexity benchmark to a new best ($16\text{L}$ HumanEval $4.14$, GSM8K $7.55$, WikiText-2 $31.42$). We also report full-split zero-shot accuracy ($39{,}160$ questions; $40.51$ 8-task avg, $46.32$ 6-task Open-LLM avg) and GSM8K generation diagnostics ($0.68\%\to 2.43\%$ flex EM at $16\text{L}$ with $\texttt{rep\_penalty}=1.15$), analyzing why multiple-choice reasoning plateaus prior to WSD cooldown and SFT.
 
     \vspace{5pt}
     \noindent{\setlength{\fboxsep}{5.5pt}\fcolorbox{cortexWarnBorder}{cortexWarnBg}{%
       \parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{%
         \vspace{2pt}\sffamily\footnotesize\color{cortexNavy}%
-        \textbf{\color{cortexAmber}Status Note:} Model is currently in active Stage~1 pretraining phase; final pretrained model weights, tokenizer, architecture code, and optimization recipes will be fully open-sourced soon.%
+        \textbf{\color{cortexAmber}Status Note:} Stage~1 pretraining has reached $70.82\text{B}$ tokens (Step~$270{,}153$, $35.4\%$ of the $200\text{B}$ budget) under constant-LR Stage~1 prior to WSD cooldown; live checkpoints, tokenizer, and architecture code are published at \url{https://huggingface.co/Cortex-Intelligence/Cortex-OSS-Flash-1.0}.%
         \vspace{1.5pt}%
       }%
     }}
@@ -217,13 +217,13 @@
   {\sffamily\bfseries\large\color{cortexNavy}11.67B} &
   {\sffamily\bfseries\large\color{cortexBlue}170M (1.5\%)} &
   {\sffamily\bfseries\large\color{cortexTeal}1.013} &
-  {\sffamily\bfseries\large\color{cortexAmber}496.6k tok/s} &
-  {\sffamily\bfseries\large\color{cortexNavy}${\sim}$\$0.63 / 1B} \\[-2pt]
+  {\sffamily\bfseries\large\color{cortexAmber}70.82B tok} &
+  {\sffamily\bfseries\large\color{cortexNavy}496.6k / 186k} \\[-2pt]
   {\sffamily\scriptsize\color{cortexSlate}Total Parameters} &
   {\sffamily\scriptsize\color{cortexSlate}Active Dense Backbone} &
   {\sffamily\scriptsize\color{cortexSlate}GFLOPs / Token (10L)} &
-  {\sffamily\scriptsize\color{cortexSlate}1$\times$ B300 v4 Profiled} &
-  {\sffamily\scriptsize\color{cortexSlate}Spot Training Cost} \\
+  {\sffamily\scriptsize\color{cortexSlate}Stage 1 Progress (35.4\%)} &
+  {\sffamily\scriptsize\color{cortexSlate}B300 / MI300X tok/s} \\
   \bottomrule
 \end{tabularx}
 \vspace{4pt}
@@ -244,7 +244,8 @@ Table~\ref{tab:glance} summarizes the core specification; our main technical con
   \item \textbf{Dual-Axis Sparse + Reversible Looped Architecture:} A unified $11.67\text{B}$ architecture pairing $170\text{M}$ dense active weights ($1.013\text{ GFLOPs/tok}$ at mean $10\text{L}$, $\text{TBPTT}=2$) with $1.50\text{B}$ Engram and $10.00\text{B}$ UltraMemV2 memories, SWGDN2-G1 (4-tap local SWA + Gated DeltaNet~\cite{yang2025gdn}), and HiSA ($W=256$) with exact online MoLA log-sum-exp memory merging ($M=16$).
   \item \textbf{Exact Orthogonal Memory Injection (\texttt{OrthoInj + ZOH}):} Closed-form forward and backward formulations guaranteeing orthogonal component replacement inside residual streams, backed by a 1{,}024-CTA fused backward kernel.
   \item \textbf{Single-GPU NVIDIA B300 Systems Stack:} Full kernel optimization ladder raising $1\times$ B300 SXM6 AC throughput from ${\sim}296\text{k}$ to $496{,}611\text{ tok/s}$ profiled ($504{,}311\text{ tok/s}$ peak, ${\sim}490\text{k}$ live average)---surpassing a $4\times$ A100-80GB cluster by $1.47\times$ with $120.4\text{ GiB}$ of HBM3e headroom at $B=256$---together with a controlled BF16 vs.\ FP8 rowwise vs.\ MXFP8 GEMM shootout.
-  \item \textbf{Early Stage~1 Depth-Scaling Evidence:} Validation loss trajectories from $0.92\text{B}$ to $8.13\text{B}$ tokens ($8\text{L}$, $16\text{L}$, and extrapolated $24\text{L}$) and full-split multi-domain PPL and zero-shot benchmarks at $7.86\text{B}$ tokens ($3.9\%$ of the $200\text{B}$ budget) demonstrating consistent $8\text{L}\to 16\text{L}$ gains prior to learning-rate decay.
+  \item \textbf{Resolution of Late-Stage Unseen-Loop Drift ($41.8\text{B} \to 70.82\text{B}$):} Per-loop gradient-norm diagnosis isolating $28.5\times$ explosions at $L \ge 12$ from reversible $J^k$ resonance amplified by NorMuon under $\text{TBPTT}\in\{4,7\}$, resolved cleanly via $\text{TBPTT}=3$, $10\times$ stronger \texttt{STEP\_RMS\_CAP\_COEFF} ($0.03$), and $\texttt{LR\_MULT}=0.08$---eliminating $32\text{L}/40\text{L}$ collapse across all perplexity suites.
+  \item \textbf{Multi-Checkpoint Empirical Evaluation ($7.86\text{B} \to 41.81\text{B} \to 70.82\text{B}$):} Full-split ($39{,}160$-question) zero-shot evaluations, multi-depth ($8\text{L}\text{--}40\text{L}$) perplexity/BPB scaling, and GSM8K 1-shot vs.\ 0-shot ($\texttt{rep\_penalty}=1.15$) failure-mode diagnostics at $35.4\%$ of the Stage~1--4 budget.
 \end{itemize}
 
 \begin{table}[!htbp]
@@ -263,7 +264,7 @@ Table~\ref{tab:glance} summarizes the core specification; our main technical con
     Vocab / canonical & $49{,}152$ / $35{,}574$ ($-27.6\%$) & Embedding width $D_{\text{vocab}}$ & $1{,}024$ (tied \texttt{tok\_emb}) \\
     FFN hidden width & $2{,}688$ (SwiGLU) & Attention head dim & $64$ \\
     HiSA window $W$ & $256$ tokens & MoLA memory slots $M$ & $16$ slots / head \\
-    Stage~1 loop $K$ & $\{3,4,5,7\}$, $\mathbb{E}[K]=4.00$ & Mean effective depth & $10.00\text{L}$ ($\text{TBPTT}=2$) \\
+    Stage~1 loop $K$ & $\{3,4,5,7\}$, $\mathbb{E}[K]=4.00$ & Mean effective depth & $10.00\text{L}$ ($\text{TBPTT}=2\to 3$) \\
     Global batch / seq len & $256 \times 1{,}024 = 262{,}144$ tok & Total / Stage~1 budget & $200\text{B}$ / $110\text{B}$ tokens \\
     \bottomrule
   \end{tabularx}
@@ -1164,301 +1165,261 @@ Over Steps~35{,}620--35{,}940 on B300 \texttt{v4} (reaching $9.42\text{B}$ total
   \item \textbf{Memory Load Balance:} Normalized routing entropy $\texttt{MemEnt} \in [0.9938,\, 0.9961]$ (near-ideal uniform utilization) with maximum slot load $\texttt{MaxLd} \in [3.66\times,\, 6.36\times]$ tightly hovering around the $6.0\times$ target cap under auxiliary-loss-free bias balancing.
 \end{itemize}
 
+
+\subsection{Single-GPU AMD MI300X Execution and Resolution of Late-Stage Unseen-Loop Drift (\texorpdfstring{$41.8\text{B} \to 70.82\text{B}$}{41.8B to 70.82B})}
+\label{sec:loop-drift}
+
+Following the initial B300 training phase, Stage~1 pretraining continued from $41.81\text{B}$ to $70.82\text{B}$ tokens (Step~$270{,}153$) on a single \textbf{AMD Instinct MI300X} ($192\text{ GB}$ HBM3, $5.3\text{ TB/s}$) in pure lossless BF16 using \texttt{mi300x\_opt\_patches.py} with fused TDQKR kernels (\texttt{MI300X\_FORCE\_TDQKR=1}), \texttt{micro\_batch=128}, \texttt{grad\_accum=2} ($262{,}144$ tokens/step), and $25\%$ boundary-safe code FIM ($5\%$ other). Sustained throughput held at \textbf{$184\text{k}\text{--}188\text{k tok/s}$} (${\sim}0.67\text{B tok/hr}$). An audit of the live checkpoint sparse tables confirmed \textbf{$0.0\%$ dead rows} across both \texttt{engram\_sparse.weight} ($11.72\text{M}\times 128$, $\text{RMS}=0.1863$, median row norm $1.721$) and \texttt{ultramem\_sparse.weight} ($19.53\text{M}\times 512$, $\text{RMS}=0.1435$, median row norm $2.671$), with $0.0\%$ dead quantized momentum states.
+
+\paragraph{Failure Mode: Late-Stage Reversible Resonance and Unseen-Loop Collapse.}
+At $41.81\text{B}$ tokens, full-split evaluations revealed severe degradation at unseen inference depths ($32\text{L}$ and $40\text{L}$): WikiText-2 PPL jumped from $33.15$ ($16\text{L}$) to $48.54$ ($32\text{L}$) and $54.79$ ($40\text{L}$), GSM8K PPL collapsed from $8.28$ to $40.08$ ($32\text{L}$) and $54.22$ ($40\text{L}$), and HumanEval Code PPL spiked from $5.28$ to $39.86$ ($32\text{L}$). Simultaneously, live training under deeper truncated backpropagation ($\text{TBPTT}=7$ at $\texttt{LR\_MULT}=0.250$) exhibited progressive validation drift ($16\text{L}$ PPL climbing $16.93 \to 18.37$ by Step~$176\text{k}$).
+
+A per-loop gradient-norm audit isolated the exact mechanical cause:
+\begin{enumerate}
+  \setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+  \item \textbf{$28.5\times$ Gradient Cliff at $L \ge 12$:} Exactly $100\%$ of dense-core gradient explosions ($\texttt{gCore} \in [100,\, 1{,}177]$) originated from the $\texttt{iter}=7$ ($16\text{L}$) probe bucket ($5\%$ of micro-batches). Because the shared reversible block iterates the same weights $k$ times, whenever its local Jacobian spectral radius drifts past unity ($\rho(J) > 1$), backpropagating across $7$ unrolled steps compounds gradients exponentially as $J^k$, matching the non-contractive instability dynamics analyzed in Parcae~\cite{prairie2026parcae} and TBPTT gradient-dominance theory~\cite{merin2026tbptt}.
+  \item \textbf{NorMuon Orthogonalization Amplification:} Because NorMuon orthogonalizes every 2D update to unit spectral norm regardless of raw gradient scale, even moderate post-clip resonance spikes injected full-strength destabilizing steps into the weight-tied core.
+  \item \textbf{Under-Powered Contraction Regularizer:} Across four controlled runs (Table~\ref{tab:drift-ablation}), the default \texttt{STEP\_RMS\_CAP\_COEFF} $=0.003$ produced an auxiliary loss of only ${\sim}0.001$ against $\texttt{LML}\approx 2.3$---too weak to counter NorMuon's constant-LR drift. Halving $\text{TBPTT}$ ($7\to 4$) or LR delayed onset monotonically ($2\text{k}\to 5\text{k}\to 7\text{k}\to 12\text{k}$ steps) but did not eliminate it.
+\end{enumerate}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Controlled stability ablation across late-stage MI300X runs ($41.8\text{B}\to 70.82\text{B}$ tokens), isolating the coupled roles of $\text{TBPTT}$ horizon, \texttt{STEP\_RMS\_CAP\_COEFF}, and \texttt{LR\_MULT}.}
+  \label{tab:drift-ablation}
+  \footnotesize
+  \resizebox{\linewidth}{!}{\begin{tabular}{@{}lcclll@{}}
+    \toprule
+    \textbf{Run Configuration} & \textbf{TBPTT} & \textbf{Cap Coeff} & \textbf{LR Mult} & \textbf{Observed Behavior} & \textbf{Peak \texttt{gCore} / Deep StepRMS} \\
+    \midrule
+    Baseline deep-unroll A & $7$ & $0.003$ & $0.500$ & Rapid val drift after ${\sim}2\text{k}$ steps & Spikes $>100$; $L\ge 12$ cliff ($28.5\times$) \\
+    Baseline deep-unroll B & $7$ & $0.003$ & $0.250$ & $16\text{L}$ val $16.93\to 18.37$ (${\sim}5\text{k}$ steps) & $\texttt{gCore}\in[100, 1{,}177]$ on $16\text{L}$ probe \\
+    Mid-TBPTT cut A & $4$ & $0.003$ & $0.250$ & Recovered to $17.45$, drifted at ${\sim}7\text{k}$ ($18.16$) & $L=12$ cut to $1.8\text{--}4.6$; slow creep \\
+    Mid-TBPTT cut B & $4$ & $0.003$ & $0.125$ & Drifted at ${\sim}12\text{k}$ steps ($16\text{L}\to 19.54$) & $\texttt{gCore}=79.16$; $8\text{L}/16\text{L}$ RMS $2.08/1.36$ \\
+    \midrule
+    \textbf{Fix Phase 1 (200k--210k)} & $\mathbf{3}$ & $\mathbf{0.030}$ & $0.200$ & Instant record ($16\text{L}=16.78$ at $206\text{k}$); core overheated at $210\text{k}$ & $\texttt{gCore}\in[0.20, 0.44]$; $40\text{L}$ RMS $0.35$ \\
+    \textbf{Fix Phase 2 (210k--270k)} & $\mathbf{3}$ & $\mathbf{0.030}$ & $\mathbf{0.080}$ & \textbf{$60\text{k}$ crash-free steps ($55.1\text{B}\to 70.82\text{B}$); all PPL records} & $\texttt{gCore}\in[0.37, 1.05]$; $40\text{L}$ RMS $0.44\text{--}1.02$ \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\paragraph{Three-Part Fix and Verification.}
+Locking \textbf{(i)~$\text{TBPTT}=3$}, \textbf{(ii)~$10\times$ stronger contraction penalty (\texttt{STEP\_RMS\_CAP\_COEFF} $=0.03$, \texttt{STEP\_RMS\_CAP} $=1.5$)}, and \textbf{(iii)~stepping $\texttt{LR\_MULT}$ down to $0.080$} once the ${\sim}170\text{M}$ active dense core exceeded ${\sim}320$ tokens per active parameter (while preserving $2.5\times$ Engram and $5.0\times$ UltraMemV2 sparse multipliers) immediately restored stability. Within $500$ steps of dropping $\texttt{LR\_MULT}$ to $0.080$, $16\text{L}$ validation hit a new record ($16.69$), followed by $8\text{L}=16.98$ and $16\text{L}=16.64$ at Step~$222.5\text{k}$ ($58.3\text{B}$) and $24\text{L}=17.59$ / $32\text{L}=17.90$ at Step~$255.5\text{k}$ ($67.0\text{B}$), sustaining $60{,}000$ uninterrupted steps to $70.82\text{B}$ tokens with train \texttt{LML} reaching $1.857$ ($6.4$ PPL).
+
+
 % =============================================================================
-\section{Early Empirical Evaluation and Test-Time Depth Scaling}
+\section{Empirical Evaluation and Test-Time Depth Scaling (\texorpdfstring{$7.86\text{B} \to 70.82\text{B}$}{7.86B to 70.82B} Tokens)}
 % =============================================================================
 
-All metrics reported in this section are measured on \emph{early constant-peak-LR Stage~1 checkpoints} (${\le}8.13\text{B}$ tokens; full-split benchmarks at $7.86\text{B}$ tokens, representing just $3.9\%$ of the $200\text{B}$ total pretraining budget and evaluated prior to WSD cooldown or S3/S4 depth annealing). Accordingly, these evaluations serve to verify training health and test-time loop scaling rather than final converged model capability.
+We evaluate three Stage~1 constant-LR checkpoints---$7.86\text{B}$ (\texttt{v3}, $4\times$ A100), $41.81\text{B}$ (\texttt{v4}, pre-fix), and \textbf{$70.82\text{B}$ (\texttt{v5}/\texttt{v6}, Step~$270{,}153$, $35.4\%$ of the $200\text{B}$ budget)}---on an NVIDIA RTX PRO 6000 Blackwell across the complete official evaluation splits ($39{,}160$ zero-shot questions plus full perplexity and GSM8K test suites). All evaluations reflect Stage~1 weights \emph{prior to WSD learning-rate cooldown, Stage~2 context annealing, or instruction SFT}.
 
-\subsection{Fixed Held-Out Validation Loss Trajectory (\texorpdfstring{$0.92\text{B} \to 8.13\text{B}$}{0.92B to 8.13B} Tokens)}
+\subsection{Multi-Domain Perplexity, BPB, and Elimination of Deep-Loop Collapse (\texorpdfstring{$8\text{L}\text{--}40\text{L}$}{8L to 40L})}
 
-We evaluate identical weights at three inference depths on a fixed held-out validation set under constant peak LR: \textbf{low ($8\text{L}$)}, \textbf{medium ($16\text{L}$)}, and \textbf{high ($24\text{L}$, extrapolated beyond the Stage~1 loop distribution, tracked from $1.57\text{B}$ tokens onward)}. At Step~500 ($0.13\text{B}$ tokens), the initial checkpoint sits at $4.3836$ ($8\text{L}$) and $4.4180$ ($16\text{L}$), where the extra iterations initially lag slightly before the core learns loop-conditioned refinement. By $0.92\text{B}$ tokens, $16\text{L}$ crosses below $8\text{L}$ ($3.4133$ vs.\ $3.4225$, $\Delta=-0.0092$) and widens its advantage monotonically to $2.9372$ vs.\ $2.9604$ ($\Delta=-0.0232$) at $8.13\text{B}$ tokens.
+Every perplexity and bits-per-byte (BPB) benchmark reached a new all-time best at $70.82\text{B}$ tokens (Table~\ref{tab:ppl-scale}, Figure~\ref{fig:deep-loop-fix}). Optimal depth remains $16\text{L}$ across all three suites---cutting HumanEval Code PPL to \textbf{$4.14$} ($-1.14$ vs.\ $41.8\text{B}$), GSM8K PPL to \textbf{$7.55$} ($-0.73$), and WikiText-2 PPL to \textbf{$31.42$} ($-1.73$). Most notably, the $32\text{L}/40\text{L}$ collapse observed at $41.81\text{B}$ is completely eliminated by the stability fix in \S\ref{sec:loop-drift}: $40\text{L}$ GSM8K PPL drops by \textbf{$-45.38$} ($54.22\to 8.84$), $32\text{L}$ HumanEval PPL drops by \textbf{$-35.36$} ($39.86\to 4.50$), and $40\text{L}$ WikiText-2 PPL drops by \textbf{$-17.87$} ($54.79\to 36.92$), with \texttt{StepRMS} remaining tightly bounded across all depths ($1.31\text{--}1.42$ at $8\text{L}$, $0.56\text{--}0.62$ at $16\text{L}$, $0.44\text{--}0.48$ at $32\text{L}$, and $0.97\text{--}1.02$ at $40\text{L}$).
 
-Equally striking is the behavior of the \emph{extrapolated} $24\text{L}$ trajectory (Figure~\ref{fig:valloss}, Table~\ref{tab:valloss}): although never trained at $24\text{L}$ in Stage~1, its excess loss relative to $8\text{L}$ collapses by $85.4\%$, dropping from $+0.2926$ nats at $1.57\text{B}$ tokens ($3.5370$ vs.\ $3.2444$) down to just $+0.0427$ nats at $8.13\text{B}$ tokens ($3.0031$ vs.\ $2.9604$). A sharp stabilization transition occurs between $3.01\text{B}$ and $3.80\text{B}$ tokens ($3.5172 \to 3.1779$), consistent with the step-RMS contraction gate learning convergent fixed-point dynamics.
+\begin{table}[!htbp]
+  \centering
+  \caption{Multi-domain perplexity and bits-per-byte, reported as $\text{PPL}\;(\text{BPB})$, across Stage~1 checkpoints from $8\text{L}$ to unseen $40\text{L}$ depth. At $70.82\text{B}$ (\texttt{v5}), every suite sets a new best and $32\text{L}/40\text{L}$ collapse is fully resolved.}
+  \label{tab:ppl-scale}
+  \footnotesize
+  \resizebox{\linewidth}{!}{\begin{tabular}{@{}lclllr@{}}
+    \toprule
+    \textbf{Dataset} & \textbf{Depth} & \textbf{7.86B (\texttt{v3})} & \textbf{41.81B (\texttt{v4})} & \textbf{70.82B (\texttt{v5})} & \textbf{$\Delta$ PPL (41.8B $\to$ 70.8B)} \\
+    \midrule
+    WikiText-2 & $8\text{L}$ & $34.05\;(1.2663)$ & $34.11\;(1.2669)$ & $32.31\;(1.2475)$ & $-1.80$ \\
+               & $16\text{L}$ & $33.45\;(1.2598)$ & $33.15\;(1.2566)$ & $\mathbf{31.42\;(1.2373)}$ & $-1.73$ \\
+               & $24\text{L}$ & --- & $35.42\;(1.2804)$ & $33.50\;(1.2604)$ & $-1.92$ \\
+               & $32\text{L}$ & --- & $48.54\;(1.3935)$ & $34.17\;(1.2675)$ & $\mathbf{-14.37}$ \\
+               & $40\text{L}$ & --- & $54.79\;(1.4370)$ & $36.92\;(1.2953)$ & $\mathbf{-17.87}$ \\
+    \midrule
+    GSM8K PPL  & $8\text{L}$ & $8.96\;(1.1127)$ & $8.61\;(1.0927)$ & $7.78\;(1.0413)$ & $-0.83$ \\
+               & $16\text{L}$ & $8.26\;(1.0717)$ & $8.28\;(1.0727)$ & $\mathbf{7.55\;(1.0257)}$ & $-0.73$ \\
+               & $24\text{L}$ & --- & $10.10\;(1.1737)$ & $7.85\;(1.0458)$ & $-2.25$ \\
+               & $32\text{L}$ & --- & $40.08\;(1.8730)$ & $7.94\;(1.0513)$ & $\mathbf{-32.14}$ \\
+               & $40\text{L}$ & --- & $54.22\;(2.0264)$ & $8.84\;(1.1057)$ & $\mathbf{-45.38}$ \\
+    \midrule
+    HumanEval Code & $8\text{L}$ & $5.18\;(0.7335)$ & $5.47\;(0.7575)$ & $4.18\;(0.6377)$ & $-1.29$ \\
+                   & $16\text{L}$ & $5.08\;(0.7249)$ & $5.28\;(0.7415)$ & $\mathbf{4.14\;(0.6337)}$ & $-1.14$ \\
+                   & $24\text{L}$ & --- & $6.14\;(0.8088)$ & $4.37\;(0.6570)$ & $-1.77$ \\
+                   & $32\text{L}$ & --- & $39.86\;(1.6428)$ & $4.50\;(0.6701)$ & $\mathbf{-35.36}$ \\
+                   & $40\text{L}$ & --- & $25.30\;(1.4402)$ & $4.71\;(0.6908)$ & $\mathbf{-20.59}$ \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
 
 % -----------------------------------------------------------------------------
-% FIGURE 5: PGFPlots Held-Out Validation Loss Trajectory
+% FIGURE 5: Deep-Loop Stability Before (41.8B) vs After Fix (70.82B)
 % -----------------------------------------------------------------------------
 \begin{figure}[!htbp]
   \centering
-  \begin{tikzpicture}
-    \begin{axis}[
-      width=0.94\linewidth,
-      height=6.2cm,
-      xmin=0.65, xmax=9.05,
-      ymin=2.87, ymax=3.62,
-      xlabel={\sffamily\small Pretraining Tokens Seen (Billions, Constant Peak LR)},
-      ylabel={\sffamily\small Held-Out Validation Loss (nats)},
-      xtick={1,2,3,4,5,6,7,8},
-      xticklabels={1B,2B,3B,4B,5B,6B,7B,8B},
-      ytick={2.9,3.0,3.1,3.2,3.3,3.4,3.5,3.6},
-      xticklabel style={font=\sffamily\scriptsize},
-      yticklabel style={font=\sffamily\scriptsize},
-      grid=both,
-      major grid style={dashed, cortexBorder},
-      minor grid style={dotted, cortexBorder!50},
-      axis lines*=left,
-      axis line style={color=cortexSlate},
-      tick style={color=cortexSlate},
-      legend style={
-        at={(0.98,0.97)},
-        anchor=north east,
-        font=\sffamily\scriptsize,
-        draw=cortexBorder,
-        fill=white,
-        fill opacity=0.95
-      },
-      legend cell align={left}
-    ]
-      % low (8L)
-      \addplot[color=cortexBlue, line width=1.4pt, mark=*, mark size=2.1pt] coordinates {
-        (0.92,3.4225) (1.57,3.2444) (2.23,3.1354) (3.01,3.0963)
-        (3.80,3.0476) (4.33,3.0066) (5.11,3.0038) (5.90,3.0116)
-        (6.68,2.9783) (7.47,2.9747) (8.13,2.9604)
-      };
-      \addlegendentry{low ($8\text{L}$) \;\;[step 500, 0.13B: $4.3836$]}
-
-      % medium (16L)
-      \addplot[color=cortexTeal, line width=1.4pt, mark=square*, mark size=2.0pt] coordinates {
-        (0.92,3.4133) (1.57,3.2234) (2.23,3.1197) (3.01,3.0765)
-        (3.80,3.0228) (4.33,2.9885) (5.11,2.9825) (5.90,2.9831)
-        (6.68,2.9513) (7.47,2.9536) (8.13,2.9372)
-      };
-      \addlegendentry{medium ($16\text{L}$) \;\;[step 500, 0.13B: $4.4180$]}
-
-      % high (24L, extrapolated)
-      \addplot[color=cortexCoral, line width=1.35pt, dashed, mark=triangle*, mark size=2.4pt,
-               mark options={solid}] coordinates {
-        (1.57,3.5370) (2.23,3.4943) (3.01,3.5172) (3.80,3.1779)
-        (4.33,3.1991) (5.11,3.1339) (5.90,3.0754) (6.68,3.0221)
-        (7.47,3.0228) (8.13,3.0031)
-      };
-      \addlegendentry{high ($24\text{L}$, extrapolated from 1.57B)}
-
-      % Annotation of extrapolation gap closing
-      \draw[<->, line width=0.8pt, color=cortexCoral]
-        (axis cs:1.57,3.255) -- (axis cs:1.57,3.526);
-      \node[left, font=\sffamily\tiny\bfseries, color=cortexCoral, fill=white, inner sep=1pt]
-        at (axis cs:1.52,3.39) {$+0.2926$};
-
-      % Sharp drop annotation 3.01 -> 3.80B
-      \node[right, font=\sffamily\tiny, color=cortexSlate, align=left]
-        at (axis cs:3.92,3.36) {Fixed-point\\stabilization};
-      \draw[->, line width=0.65pt, color=cortexSlate]
-        (axis cs:3.89,3.36) -- (axis cs:3.44,3.34);
-
-      % Right-side terminal labels
-      \node[right, font=\sffamily\tiny\bfseries, color=cortexCoral]
-        at (axis cs:8.20,3.015) {3.0031 (24L)};
-      \node[right, font=\sffamily\tiny\bfseries, color=cortexBlue]
-        at (axis cs:8.20,2.964) {2.9604 (8L)};
-      \node[right, font=\sffamily\tiny\bfseries, color=cortexTeal]
-        at (axis cs:8.20,2.922) {2.9372 (16L)};
-    \end{axis}
-  \end{tikzpicture}
-  \caption{Fixed held-out validation loss trajectory from $0.92\text{B}$ to $8.13\text{B}$ tokens under constant peak learning rate (Stage~1). Medium depth ($16\text{L}$) consistently outperforms low depth ($8\text{L}$) across the entire window, while the extrapolated high depth ($24\text{L}$) shrinks its gap to $8\text{L}$ from $+0.2926$ nats ($1.57\text{B}$) to $+0.0427$ nats ($8.13\text{B}$). Initial Step~500 ($0.13\text{B}$) values ($8\text{L}=4.3836$, $16\text{L}=4.4180$) lie above the vertical axis range.}
-  \label{fig:valloss}
-\end{figure}
-
-\begin{table}[!htbp]
-  \centering
-  \caption{Exact fixed held-out validation loss values (nats) across Stage~1 constant-peak-LR checkpoints.}
-  \label{tab:valloss}
-  \scriptsize
-  \resizebox{\linewidth}{!}{%
-  \begin{tabular}{@{}lrrrrrrrrrrrr@{}}
-    \toprule
-    \textbf{Depth} & \textbf{0.13B} & \textbf{0.92B} & \textbf{1.57B} & \textbf{2.23B} & \textbf{3.01B} & \textbf{3.80B} & \textbf{4.33B} & \textbf{5.11B} & \textbf{5.90B} & \textbf{6.68B} & \textbf{7.47B} & \textbf{8.13B} \\
-    \midrule
-    low ($8\text{L}$) & $4.3836$ & $3.4225$ & $3.2444$ & $3.1354$ & $3.0963$ & $3.0476$ & $3.0066$ & $3.0038$ & $3.0116$ & $2.9783$ & $2.9747$ & $2.9604$ \\
-    medium ($16\text{L}$) & $4.4180$ & $3.4133$ & $3.2234$ & $3.1197$ & $3.0765$ & $3.0228$ & $2.9885$ & $2.9825$ & $2.9831$ & $2.9513$ & $2.9536$ & $\mathbf{2.9372}$ \\
-    high ($24\text{L}$, extrap.) & --- & --- & $3.5370$ & $3.4943$ & $3.5172$ & $3.1779$ & $3.1991$ & $3.1339$ & $3.0754$ & $3.0221$ & $3.0228$ & $3.0031$ \\
-    \midrule
-    $\Delta (16\text{L} - 8\text{L})$ & $+0.0344$ & $-0.0092$ & $-0.0210$ & $-0.0157$ & $-0.0198$ & $-0.0248$ & $-0.0181$ & $-0.0213$ & $-0.0285$ & $-0.0270$ & $-0.0211$ & $-0.0232$ \\
-    $\Delta (24\text{L} - 8\text{L})$ & --- & --- & $+0.2926$ & $+0.3589$ & $+0.4209$ & $+0.1303$ & $+0.1925$ & $+0.1301$ & $+0.0638$ & $+0.0438$ & $+0.0481$ & $+0.0427$ \\
-    \bottomrule
-  \end{tabular}%
-  }
-\end{table}
-
-\subsection{Pre-B300 Checkpoint Full-Split Benchmarks (\texorpdfstring{$7.86\text{B}$}{7.86B} Tokens)}
-
-Prior to migrating to B300, we ran comprehensive evaluations across the \emph{complete official evaluation splits} ($n=\text{ALL}$, zero sub-sampling) on the $4\times$ A100 checkpoint at $7.86\text{B}$ tokens ($3.9\%$ of the $200\text{B}$ budget), comparing $8\text{L}$ vs.\ $16\text{L}$ test-time loop execution.
-
-\begin{table}[!htbp]
-  \centering
-  \caption{Full-split multi-domain perplexity (PPL) and bits-per-byte (BPB) at $7.86\text{B}$ tokens ($3.9\%$ of $200\text{B}$ budget, pre-B300 $4\times$ A100 checkpoint, constant peak LR).}
-  \label{tab:ppl}
-  \footnotesize
-  \begin{tabularx}{\linewidth}{@{}Lrrrrr@{}}
-    \toprule
-    \textbf{Benchmark (Split)} & \textbf{Eval Size} & \textbf{8L (PPL / BPB)} & \textbf{16L (PPL / BPB)} & \textbf{$\Delta$ PPL (\%)} & \textbf{Domain} \\
-    \midrule
-    WikiText-2 (test) & $321{,}076$ tok & $34.05$ / $1.2663$ & $\mathbf{33.45}$ / $\mathbf{1.2598}$ & $\mathbf{-1.8\%}$ & General language \\
-    GSM8K Math (test) & $256{,}627$ tok & $8.96$ / $1.1127$ & $\mathbf{8.26}$ / $\mathbf{1.0717}$ & $\mathbf{-7.8\%}$ & Math reasoning \\
-    HumanEval Code (test) & $32{,}074$ tok & $5.18$ / $0.7335$ & $\mathbf{5.08}$ / $\mathbf{0.7249}$ & $\mathbf{-1.9\%}$ & Python code \\
-    LAMBADA-OpenAI (test) & $5{,}153$ items & $27.65$ / --- & $\mathbf{23.50}$ / --- & $\mathbf{-15.0\%}$ & Long-range narrative \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
-
-\begin{table}[!htbp]
-  \centering
-  \caption{Full-split zero-shot accuracy benchmarks at $7.86\text{B}$ tokens ($3.9\%$ of $200\text{B}$ budget, all official splits). Paired values report raw / normalized accuracy percentages where both are standard.}
-  \label{tab:zeroshot}
-  \footnotesize
-  \begin{tabularx}{\linewidth}{@{}Lrrrr@{}}
-    \toprule
-    \textbf{Benchmark (Split)} & \textbf{$N$ (Full)} & \textbf{8L (\%)} & \textbf{16L (\%)} & \textbf{$\Delta$ (16L $-$ 8L, pts)} \\
-    \midrule
-    ARC-Easy (test) & $2{,}376$ & $53.16$ / $47.43$ & $\mathbf{53.83}$ / $\mathbf{48.86}$ & $+0.67$ / $+1.43$ \\
-    ARC-Challenge (test) & $1{,}172$ & $22.87$ / $25.60$ & $\mathbf{24.06}$ / $\mathbf{26.02}$ & $+1.19$ / $+0.42$ \\
-    PIQA (val) & $1{,}838$ & $60.07$ / $58.98$ & $\mathbf{60.88}$ / $\mathbf{59.41}$ & $+0.81$ / $+0.43$ \\
-    WinoGrande (val) & $1{,}267$ & $49.57$ / $48.93$ & $\mathbf{50.75}$ / $\mathbf{50.20}$ & $+1.18$ / $+1.27$ \\
-    BoolQ (val) & $3{,}270$ & $\mathbf{61.35}$ / $\mathbf{62.20}$ & $61.04$ / $62.17$ & $-0.31$ / $-0.03$ \\
-    HellaSwag (val) & $10{,}042$ & $28.45$ / $30.83$ & $\mathbf{28.77}$ / $\mathbf{31.25}$ & $+0.32$ / $+0.42$ \\
-    LAMBADA-OpenAI (test) & $5{,}153$ & $19.85$ & $\mathbf{21.11}$ & $+1.26$ \\
-    MMLU All 57 (test) & $14{,}042$ & $\mathbf{26.22}$ & $25.65$ & $-0.57$ \\
-    \quad\textit{-- MMLU STEM subset} & $3{,}153$ & $\mathbf{28.42}$ & $27.72$ & $-0.70$ \\
-    \bottomrule
-  \end{tabularx}
-\end{table}
-
-% -----------------------------------------------------------------------------
-% FIGURE 6: PGFPlots 8L -> 16L Test-Time Depth Scaling Deltas
-% -----------------------------------------------------------------------------
-\begin{figure}[!htbp]
-  \centering
-  \begin{subfigure}[t]{0.42\textwidth}
+  \begin{subfigure}[t]{0.48\textwidth}
     \centering
     \begin{tikzpicture}
       \begin{axis}[
-        xbar,
         width=\linewidth,
-        height=5.45cm,
-        bar width=14pt,
-        xmin=-22.5, xmax=1.2,
-        xlabel={\sffamily\footnotesize Relative PPL Change, $16\text{L}$ vs.\ $8\text{L}$ (\%)},
-        ytick={1,2,3,4},
-        yticklabels={WikiText-2, HumanEval, GSM8K Math, LAMBADA},
-        yticklabel style={font=\sffamily\scriptsize},
+        height=5.3cm,
+        xlabel={\sffamily\footnotesize Inference Depth (Layers)},
+        ylabel={\sffamily\footnotesize Perplexity (lower is better)},
+        xtick={8,16,24,32,40},
+        xticklabels={8L,16L,24L,32L,40L},
+        ymin=0, ymax=60,
         xticklabel style={font=\sffamily\scriptsize},
-        xmajorgrids=true,
-        grid style={dashed, cortexBorder},
-        axis x line*=bottom,
-        axis y line*=right,
-        axis line style={color=cortexSlate},
-        tick style={color=cortexSlate},
-        enlarge y limits=0.22,
-        clip=false
-      ]
-        \draw[line width=0.8pt, color=cortexNavy] (axis cs:0,0.4) -- (axis cs:0,4.6);
-        \addplot[fill=cortexTeal, draw=cortexNavy, line width=0.55pt] coordinates {
-          (-1.8,1) (-1.9,2) (-7.8,3) (-15.0,4)
-        };
-        \node[left, font=\sffamily\tiny\bfseries, color=cortexNavy] at (axis cs:-1.8,1) {$-1.8\%$ (34.05$\to$33.45)};
-        \node[left, font=\sffamily\tiny\bfseries, color=cortexNavy] at (axis cs:-1.9,2) {$-1.9\%$ (5.18$\to$5.08)};
-        \node[left, font=\sffamily\tiny\bfseries, color=cortexNavy] at (axis cs:-7.8,3) {$-7.8\%$ (8.96$\to$8.26)};
-        \node[left, font=\sffamily\tiny\bfseries, color=cortexTeal] at (axis cs:-15.0,4) {$-15.0\%$};
-        \node[below, font=\sffamily\tiny, color=cortexSlate] at (axis cs:-10.2,3.62) {(27.65$\to$23.50)};
-      \end{axis}
-    \end{tikzpicture}
-    \caption{Multi-domain perplexity reduction (lower is better).}
-    \label{fig:depth-ppl}
-  \end{subfigure}
-  \hfill
-  \begin{subfigure}[t]{0.56\textwidth}
-    \centering
-    \begin{tikzpicture}
-      \begin{axis}[
-        ybar,
-        width=\linewidth,
-        height=5.45cm,
-        bar width=6.2pt,
-        ymin=-0.95, ymax=1.82,
-        ylabel={\sffamily\footnotesize Zero-Shot $\Delta$ (16L $-$ 8L, pts)},
-        xtick={1,2,3,4,5,6,7,8},
-        xticklabels={ARC-E, ARC-C, PIQA, WinoG, BoolQ, HellaS, LAMB., MMLU},
-        xticklabel style={font=\sffamily\tiny, rotate=20, anchor=east},
         yticklabel style={font=\sffamily\scriptsize},
         ymajorgrids=true,
         grid style={dashed, cortexBorder},
         axis lines*=left,
         axis line style={color=cortexSlate},
-        tick style={color=cortexSlate},
-        enlarge x limits=0.09,
-        legend style={
-          at={(0.98,0.98)},
-          anchor=north east,
-          font=\sffamily\tiny,
-          draw=cortexBorder,
-          fill=white
-        },
-        legend columns=2,
-        clip=false
+        legend style={at={(0.03,0.97)}, anchor=north west, font=\sffamily\tiny, draw=cortexBorder, fill=white},
+        legend cell align={left}
       ]
-        \draw[line width=0.8pt, color=cortexNavy] (axis cs:0.4,0) -- (axis cs:8.6,0);
-
-        % Primary raw accuracy delta (paired tasks shifted left)
-        \addplot[fill=cortexBlue, draw=cortexNavy, line width=0.45pt, bar shift=-3.4pt] coordinates {
-          (1,0.67) (2,1.19) (3,0.81) (4,1.18) (5,-0.31) (6,0.32)
+        \addplot[color=cortexCoral, line width=1.4pt, dashed, mark=triangle*, mark size=2.2pt, mark options={solid}] coordinates {
+          (8,8.61) (16,8.28) (24,10.10) (32,40.08) (40,54.22)
         };
-        \addlegendentry{Raw acc.\ $\Delta$}
-
-        % Secondary normalized accuracy delta (paired tasks shifted right)
-        \addplot[fill=cortexAmber, draw=cortexNavy, line width=0.45pt, bar shift=3.4pt] coordinates {
-          (1,1.43) (2,0.42) (3,0.43) (4,1.27) (5,-0.03) (6,0.42)
+        \addlegendentry{GSM8K 41.8B (pre-fix)}
+        \addplot[color=cortexTeal, line width=1.6pt, mark=square*, mark size=2.1pt] coordinates {
+          (8,7.78) (16,7.55) (24,7.85) (32,7.94) (40,8.84)
         };
-        \addlegendentry{Norm.\ acc.\ $\Delta$}
-
-        % Single-metric tasks centered directly on tick
-        \addplot[fill=cortexBlue, draw=cortexNavy, line width=0.45pt, bar shift=0pt, forget plot] coordinates {
-          (7,1.26) (8,-0.57)
+        \addlegendentry{GSM8K 70.8B (post-fix)}
+        \addplot[color=cortexAmber, line width=1.3pt, dashed, mark=diamond*, mark size=2.2pt, mark options={solid}] coordinates {
+          (8,5.47) (16,5.28) (24,6.14) (32,39.86) (40,25.30)
         };
-
-        % Direct annotations for key peaks and negatives
-        \node[above, font=\sffamily\tiny, color=cortexAmber] at (axis cs:1.18,1.43) {$+1.43$};
-        \node[above, font=\sffamily\tiny, color=cortexBlue] at (axis cs:1.82,1.19) {$+1.19$};
-        \node[above, font=\sffamily\tiny, color=cortexAmber] at (axis cs:4.18,1.27) {$+1.27$};
-        \node[above, font=\sffamily\tiny, color=cortexBlue] at (axis cs:7.00,1.26) {$+1.26$};
-        \node[below, font=\sffamily\tiny, color=cortexCoral] at (axis cs:4.82,-0.31) {$-0.31$};
-        \node[below, font=\sffamily\tiny, color=cortexCoral] at (axis cs:8.00,-0.57) {$-0.57$};
+        \addlegendentry{HumanEval 41.8B (pre-fix)}
+        \addplot[color=cortexBlue, line width=1.5pt, mark=*, mark size=2.0pt] coordinates {
+          (8,4.18) (16,4.14) (24,4.37) (32,4.50) (40,4.71)
+        };
+        \addlegendentry{HumanEval 70.8B (post-fix)}
       \end{axis}
     \end{tikzpicture}
-    \caption{Full-split zero-shot accuracy deltas ($N{=}$ all official items).}
-    \label{fig:depth-zs}
+    \caption{GSM8K \& HumanEval PPL across $8\text{L}\to 40\text{L}$.}
+    \label{fig:fix-math-code}
   \end{subfigure}
-  \caption{Test-time depth scaling ($8\text{L} \to 16\text{L}$) on the $7.86\text{B}$-token pre-B300 checkpoint ($3.9\%$ of the $200\text{B}$ budget). \textbf{(a)}~Doubling recurrent depth reduces perplexity across every evaluated domain, with the sharpest gains on long-range narrative completion (LAMBADA, $-15.0\%$) and multi-step arithmetic reasoning (GSM8K, $-7.8\%$). \textbf{(b)}~Zero-shot accuracy rises on 6 of 8 official benchmarks ($+0.32$ to $+1.43\text{ pts}$), while BoolQ ($-0.31/-0.03$) and MMLU ($-0.57$, near chance at $3.9\%$ budget) show minor negative variance.}
-  \label{fig:depth-scaling}
+  \hfill
+  \begin{subfigure}[t]{0.48\textwidth}
+    \centering
+    \begin{tikzpicture}
+      \begin{axis}[
+        width=\linewidth,
+        height=5.3cm,
+        xlabel={\sffamily\footnotesize Inference Depth (Layers)},
+        ylabel={\sffamily\footnotesize WikiText-2 Perplexity},
+        xtick={8,16,24,32,40},
+        xticklabels={8L,16L,24L,32L,40L},
+        ymin=28, ymax=58,
+        xticklabel style={font=\sffamily\scriptsize},
+        yticklabel style={font=\sffamily\scriptsize},
+        ymajorgrids=true,
+        grid style={dashed, cortexBorder},
+        axis lines*=left,
+        axis line style={color=cortexSlate},
+        legend style={at={(0.03,0.97)}, anchor=north west, font=\sffamily\tiny, draw=cortexBorder, fill=white},
+        legend cell align={left}
+      ]
+        \addplot[color=cortexCoral, line width=1.4pt, dashed, mark=triangle*, mark size=2.2pt, mark options={solid}] coordinates {
+          (8,34.11) (16,33.15) (24,35.42) (32,48.54) (40,54.79)
+        };
+        \addlegendentry{WikiText-2 41.8B (pre-fix)}
+        \addplot[color=cortexNavy, line width=1.6pt, mark=*, mark size=2.1pt] coordinates {
+          (8,32.31) (16,31.42) (24,33.50) (32,34.17) (40,36.92)
+        };
+        \addlegendentry{WikiText-2 70.8B (post-fix)}
+      \end{axis}
+    \end{tikzpicture}
+    \caption{WikiText-2 PPL across $8\text{L}\to 40\text{L}$.}
+    \label{fig:fix-wiki}
+  \end{subfigure}
+  \caption{Elimination of unseen-loop collapse from $41.81\text{B}$ (\texttt{v4}, dashed) to $70.82\text{B}$ (\texttt{v5}, solid) after applying $\text{TBPTT}=3$, $10\times$ \texttt{STEP\_RMS\_CAP\_COEFF}, and $\texttt{LR\_MULT}=0.08$. Unseen $32\text{L}/40\text{L}$ depths remain smooth and bounded instead of diverging.}
+  \label{fig:deep-loop-fix}
 \end{figure}
 
-\paragraph{Interpreting the Scaling Pattern.}
-Across the four perplexity suites (Table~\ref{tab:ppl}, Figure~\ref{fig:depth-scaling}a), extra recurrent depth yields disproportionately large reductions on tasks requiring multi-hop context synthesis: \textbf{LAMBADA-OpenAI} drops by $-15.0\%$ ($27.65 \to 23.50$) and \textbf{GSM8K Math} drops by $-7.8\%$ ($8.96 \to 8.26$, BPB $1.1127 \to 1.0717$), compared with more modest $-1.8\%$ and $-1.9\%$ improvements on locally predictable WikiText-2 and HumanEval sequences. On zero-shot multiple-choice tasks (Table~\ref{tab:zeroshot}, Figure~\ref{fig:depth-zs}), $16\text{L}$ improves \textbf{ARC-Easy} ($+0.67/+1.43$), \textbf{ARC-Challenge} ($+1.19/+0.42$), \textbf{PIQA} ($+0.81/+0.43$), \textbf{WinoGrande} ($+1.18/+1.27$), \textbf{HellaSwag} ($+0.32/+0.42$), and \textbf{LAMBADA-OpenAI} accuracy ($+1.26\text{ pts}$). The two exceptions---BoolQ ($-0.31 / -0.03\text{ pts}$, virtually flat on normalized scoring) and MMLU ($26.22\% \to 25.65\%$, still close to 4-way random chance at $3.9\%$ of pretraining tokens, with STEM at $28.42\% \to 27.72\%$)---are expected before large-scale factual consolidation completes inside the $11.50\text{B}$ sparse memory tables.
+\subsection{Full-Split Zero-Shot Benchmarks (\texorpdfstring{$39{,}160$}{39,160} Questions)}
+
+Following standard \texttt{lm-eval} conventions (\texttt{acc\_norm} for ARC-E/C, PIQA, HellaSwag; \texttt{acc} for WinoGrande, BoolQ, MMLU, LAMBADA), Table~\ref{tab:zeroshot-all} tracks zero-shot accuracy across all three checkpoints, and Table~\ref{tab:composite} summarizes composite indices.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Full-split zero-shot accuracy ($39{,}160$ total questions) across $7.86\text{B}$, $41.81\text{B}$, and $70.82\text{B}$ checkpoints at $16\text{L}$, alongside $8\text{L}/24\text{L}$ comparisons at $70.82\text{B}$.}
+  \label{tab:zeroshot-all}
+  \footnotesize
+  \resizebox{\linewidth}{!}{\begin{tabular}{@{}lcccc@{}}
+    \toprule
+    \textbf{Benchmark (Metric)} & \textbf{7.86B (16L)} & \textbf{41.81B (16L)} & \textbf{70.82B (16L)} & \textbf{70.82B (8L / 24L)} \\
+    \midrule
+    ARC-Easy (\texttt{acc / norm}) & $53.83 / 48.86$ & $57.07 / 53.16$ & $55.98 / 51.89$ & $51.98 / 50.21$ (\texttt{norm}) \\
+    ARC-Challenge (\texttt{acc / norm}) & $24.06 / 26.02$ & $25.34 / 29.86$ & $24.74 / 27.90$ & $26.71 / 27.05$ (\texttt{norm}) \\
+    PIQA (\texttt{acc / norm}) & $60.88 / 59.41$ & $63.17 / 61.86$ & $63.00 / 60.34$ & $59.30 / 59.85$ (\texttt{norm}) \\
+    HellaSwag (\texttt{acc / norm}) & $28.77 / 31.25$ & $29.46 / 32.68$ & $29.67 / 32.67$ & $32.21 / 32.84$ (\texttt{norm}) \\
+    WinoGrande (\texttt{acc / norm}) & $50.75 / 50.20$ & $49.17 / 48.46$ & $48.86 / 48.46$ & $47.59 / 48.78$ (\texttt{acc}) \\
+    BoolQ (\texttt{acc / norm}) & $61.04 / 62.17$ & $47.34 / 61.44$ & $56.27 / 61.90$ & $57.46 / 57.52$ (\texttt{acc}) \\
+    MMLU (\texttt{acc / STEM}) & $25.65$ & $25.48\;(26.61)$ & $24.65\;(23.88)$ & $24.86 / 24.70$ (\texttt{acc}) \\
+    LAMBADA (\texttt{acc / PPL}) & $21.11\;(23.50)$ & $21.15\;(23.94)$ & $\mathbf{21.52\;(22.54)}$ & $20.55 / 21.31$ (\texttt{acc}) \\
+    \bottomrule
+  \end{tabular}}
+\end{table}
+
+\begin{table}[!htbp]
+  \centering
+  \caption{Composite zero-shot indices ($0\text{--}100$) at $16\text{L}$ across checkpoints. At $70.82\text{B}$, $16\text{L}$ ($40.51$) outperforms both $8\text{L}$ ($40.08$, $12.12$ chance-adj.) and $24\text{L}$ ($40.28$, $12.50$ chance-adj.). Reference $1\text{B}$ dense models trained on $300\text{B}\text{--}3\text{T}$ tokens sit at $52.03$ (Pythia-1B) to $58.05$ (OLMo-1B) on the 6-task Open-LLM average.}
+  \label{tab:composite}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{@{}Lrrr@{}}
+    \toprule
+    \textbf{Composite Index (16L)} & \textbf{7.86B (\texttt{v3})} & \textbf{41.81B (\texttt{v4})} & \textbf{70.82B (\texttt{v5})} \\
+    \midrule
+    8-Task Standard Average & $40.51$ & $40.09$ & $\mathbf{40.51}$ \\
+    8-Task Chance-Adjusted & $13.24$ & $11.60$ & $12.74$ \\
+    6-Task Open-LLM Avg (ARC-E/C, PIQA, HS, WG, BoolQ) & $46.22$ & $45.68$ & $\mathbf{46.32}$ \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection{GSM8K Generation Diagnostics (\texttt{v5} 1-Shot vs.\ \texttt{v6} 0-Shot) and Qualitative Analysis}
+
+At $70.82\text{B}$ tokens, we compared standard 1-shot greedy decoding (\texttt{v5}) against 0-shot decoding with \texttt{repetition\_penalty} $=1.15$ (\texttt{v6}) across all $1{,}319$ GSM8K test problems (Table~\ref{tab:gsm8k}). Under 1-shot greedy decoding, format adherence jumped to $85.22\%$ at $16\text{L}$, yet the un-SFT base model latched onto copying the 1-shot exemplar's answer (\texttt{\#\#\#\# 73}). Removing the 1-shot demo and adding $\texttt{repetition\_penalty}=1.15$ tripled $16\text{L}$ \texttt{flex\_em} ($0.68\% \to 2.43\%$, $32/1{,}319$) and eliminated repetition loops on factual prose.
+
+\begin{table}[!htbp]
+  \centering
+  \caption{GSM8K test generation ($n=1{,}319$) at $70.82\text{B}$ tokens: 1-shot greedy (\texttt{v5}) vs.\ 0-shot with $\texttt{rep\_penalty}=1.15$ (\texttt{v6}). Strict EM is $0.00\%$ in 0-shot because a base pretraining model does not emit \texttt{\#\#\#\#} delimiters without SFT or few-shot prompting.}
+  \label{tab:gsm8k}
+  \footnotesize
+  \begin{tabularx}{\linewidth}{@{}cCCC@{}}
+    \toprule
+    \textbf{Depth} & \textbf{\texttt{v5} 1-Shot (Strict / Flex / Format)} & \textbf{\texttt{v6} 0-Shot + \texttt{rep=1.15} (Strict / Flex)} & \textbf{\texttt{v6} Correct ($n=1{,}319$)} \\
+    \midrule
+    $8\text{L}$  & $0.08\% \; / \; 0.38\% \; (80.89\%)$ & $0.00\% \; / \; 1.97\%$ & $26 / 1{,}319$ \\
+    $16\text{L}$ & $0.08\% \; / \; 0.68\% \; (85.22\%)$ & $0.00\% \; / \; \mathbf{2.43\%}$ & $\mathbf{32 / 1{,}319}$ \\
+    $24\text{L}$ & $0.08\% \; / \; 0.45\% \; (70.81\%)$ & $0.00\% \; / \; 1.90\%$ & $25 / 1{,}319$ \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\paragraph{Qualitative Throughput and Failure Modes.}
+On RTX PRO 6000, generation runs at $53.6\text{--}56.9\text{ tok/s}$ ($8\text{L}$), $29.6\text{ tok/s}$ ($16\text{L}$), and $20.1\text{ tok/s}$ ($24\text{L}$). With $\texttt{rep\_penalty}=1.15$, Factual Prose produces coherent multi-sentence explanations (e.g.\ special relativity without looping) and Python/FIM infilling emits clean iterative \texttt{binary\_search} and \texttt{fibonacci} implementations, whereas Romanized Hinglish still loops due to its small $4.53\text{B}$-token slice ($6.4\%$ of Stage~1). Inspecting GSM8K outputs reveals four concrete pre-SFT failure modes: (i)~\emph{textbook/MCQ-bank continuation} (emitting fabricated options \texttt{- A) 12 - B) 8} or starting a new \texttt{\#\#\# Question:} instead of solving), (ii)~\emph{unconstrained algebra and arithmetic errors} inside well-formatted LaTeX \texttt{Solution:} blocks, (iii)~\emph{keyword-association drift} (triggering generic domain formulas from surface nouns like \texttt{GB}), and (iv)~\emph{coincidental flex matches} rather than verified multi-step derivations.
+
+\takeaway{Diagnostic Synthesis ($70.82\text{B}$)}{Stage~1 language modeling, code syntax (HumanEval PPL $4.14$), and unseen-loop stability ($32\text{L}/40\text{L}$ fixes) succeeded cleanly. However, flat zero-shot MCQ accuracy ($40.51$) and chance MMLU ($24.65\%$) across $9\times$ more tokens highlight two active bottlenecks: (1)~un-cooled constant-LR noise on tight log-likelihood margins, and (2)~the extreme ${\sim}100:1$ sparse-to-active parameter ratio ($11.50\text{B}$ memory vs.\ ${\sim}111\text{M}\text{--}170\text{M}$ active core), where sparse lookup drives strong PPL/code gains while compositional MCQ and multi-step arithmetic remain bottlenecked by active core capacity prior to WSD annealing and SFT.}
 
 % =============================================================================
 \section{Limitations, Roadmap, and Release Status}
 % =============================================================================
 
 \paragraph{Current Limitations.}
-Four technical constraints qualify the results in this report:
+Four technical constraints qualify the $70.82\text{B}$-token results in this report:
 \begin{enumerate}
   \setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
-  \item \textbf{Early Pretraining Horizon:} Full-split benchmarks ($7.86\text{B}$ tokens) and validation curves ($8.13\text{B}$ tokens) reflect less than $5\%$ of the planned $200\text{B}$-token budget, evaluated under an un-decayed constant peak learning rate.
-  \item \textbf{Fixed Stage~1 ECHO Depth:} Stage~1 uses fixed \textbf{ECHO-1} ($\texttt{dds\_depth}=1$) on $12.5\%$ of each batch; deeper dynamic-depth schedules (\textbf{ECHO-1.5} at depth $3$ and \textbf{ECHO-2} at depth $7$) are not yet activated.
-  \item \textbf{Extrapolated Deep Unrolling:} At $8.13\text{B}$ tokens, the extrapolated $24\text{L}$ setting still trails $8\text{L}$ by $+0.0427$ nats prior to dedicated \texttt{S3-24L} / \texttt{S4-26L} depth annealing.
-  \item \textbf{Selective Quantization Overhead:} As quantified in \S\ref{sec:gemm}, low-precision FP8/MXFP8 yields substantial speedups on wide-output projections (\texttt{lm\_head}, \texttt{gate\_up}) but regresses on narrow \texttt{down} projections and sparse UltraMemV2 \texttt{dwt} backward scatter on B300.
+  \item \textbf{Un-Cooled Constant-LR Horizon:} All $70.82\text{B}$-token evaluations ($35.4\%$ of the $200\text{B}$ budget) were measured on constant-LR Stage~1 checkpoints prior to WSD learning-rate decay, data annealing, or instruction SFT.
+  \item \textbf{Sparse-to-Active Capacity Ratio:} While $11.50\text{B}$ sparse memory tables drive strong perplexity and code improvements, zero-shot MCQ ($40.51$) and MMLU ($24.65\%$) indicate that a ${\sim}111\text{M}\text{--}170\text{M}$ active backbone may under-provision compositional reasoning relative to DeepSeek Engram's U-shaped sparse/active optimum~\cite{cheng2026engram}.
+  \item \textbf{Unseen-Loop Extrapolation Ceiling:} Although $32\text{L}/40\text{L}$ collapse is eliminated, $16\text{L}$ still outperforms $24\text{L}\text{--}40\text{L}$ because Stage~1 never supervises depths beyond $16\text{L}$ and \texttt{zoh\_log\_decay} drifted toward $\lambda\approx 0.995$.
+  \item \textbf{Low-Resource Hinglish Coverage:} Romanized Hindi accounts for only $4.53\text{B}$ tokens ($6.4\%$), causing repetition in free-form Hinglish generation compared with coherent English prose and Python code.
 \end{enumerate}
 
-\paragraph{Planned Pretraining Roadmap.}
-Stage~1 continues on $1\times$ NVIDIA B300 SXM6 AC at constant peak LR toward $110\text{B}$ tokens (processing ${\sim}35.8\text{B}$ tokens per 20-hour window at ${\sim}\$0.63/\text{1B}$ tokens). Subsequent stages (Stages~2--4, reaching $200\text{B}$ total tokens) will transition from fixed ECHO-1 to dynamic-depth ECHO-1.5(3) and ECHO-2(7), followed by the final $20\%$ $(1-\sqrt{t})$ WSD cooldown with \texttt{S3-24L} and \texttt{S4-26L} depth annealing to align deep test-time loop execution with training dynamics.
+\paragraph{Immediate Diagnostic and Pretraining Roadmap.}
+Before committing the remaining ${\sim}130\text{B}$ tokens of Stage~1, we will run a fast ${\sim}4\text{B}$-token WSD cooldown branch ($\texttt{LR\_MULT}: 0.08 \to 0.005$) on a math/code/textbook annealing mix to separate constant-LR noise from active-core capacity limits. Following Stage~1 completion ($200\text{B}$ tokens), Stage~2 will extend context to $4\text{K}$ ($\texttt{SWA}=1{,}024$), introduce heavy-tailed loop sampling ($8\text{L}\text{--}32\text{L}$ with $\text{TBPTT}=3$) paired with dual-exit monotonicity supervision, and upweight Hindi/Hinglish and STEM reasoning data. Post-training will combine explicit CoT SFT + verifiable RL with TF-IDF/KL-masked sparse-memory continual learning~\cite{lin2025smf} to inject new knowledge directly into the $11.50\text{B}$ Engram and UltraMemV2 tables without dense-core forgetting.
 
-\statusbox{Model is currently in active Stage~1 pretraining phase; final pretrained model weights, tokenizer, architecture code, and optimization recipes will be fully open-sourced soon at \url{https://huggingface.co/Cortex-Intelligence/Cortex-OSS-Flash-1.0}.}
+\statusbox{Stage~1 pretraining has reached $70.82\text{B}$ tokens (Step~$270{,}153$); live checkpoints, tokenizer, training/stability patches, and benchmark logs are published openly at \url{https://huggingface.co/Cortex-Intelligence/Cortex-OSS-Flash-1.0}.}
 
 % =============================================================================
 % References (Strictly Verified Bibliography)
 % =============================================================================
 \small
-\begin{thebibliography}{12}
+\begin{thebibliography}{16}
   \setlength{\itemsep}{3pt}\setlength{\parskip}{0pt}
 
   \bibitem{zhou2026echo}
@@ -1496,6 +1457,24 @@ Stage~1 continues on $1\times$ NVIDIA B300 SXM6 AC at constant peak LR toward $1
   \newblock Scaling Latent Reasoning via Looped Language Models.
   \newblock \emph{arXiv preprint arXiv:2510.25741}, 2025.
   \newblock \url{https://arxiv.org/abs/2510.25741}.
+
+  \bibitem{prairie2026parcae}
+  J.~Prairie et~al.
+  \newblock Parcae: Contractive Dynamics for Stable Looped Language Models.
+  \newblock \emph{COLM / arXiv preprint arXiv:2604.12946}, 2026.
+  \newblock \url{https://arxiv.org/abs/2604.12946}.
+
+  \bibitem{merin2026tbptt}
+  A.~Merin.
+  \newblock How Much Gradient Does Truncated Backprop Lose?
+  \newblock \emph{arXiv preprint arXiv:2610.28871}, 2026.
+  \newblock \url{https://arxiv.org/abs/2610.28871}.
+
+  \bibitem{lin2025smf}
+  J.~Lin, L.~Zettlemoyer, G.~Ghosh, W.-T.~Yih, A.~Markosyan, V.-P.~Berges, and B.~O\u{g}uz.
+  \newblock Continual Learning via Sparse Memory Finetuning.
+  \newblock \emph{arXiv preprint arXiv:2510.15103}, 2025.
+  \newblock \url{https://arxiv.org/abs/2510.15103}.
 
   \bibitem{li2025normuon}
   Z.~Li, L.~Liu, C.~Liang, W.~Chen, and T.~Zhao.

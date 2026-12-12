@@ -24,6 +24,7 @@
   <a href="#single-gpu-blackwell-ultra-b300--mi300x-efficiency">B300 & MI300X</a> ·
   <a href="#solving-unseen-loop-drift-tbptt3--contraction-cap">Loop Drift Fix</a> ·
   <a href="#full-split-benchmarks-786b--4181b--7082b-tokens">70.82B Benchmarks</a> ·
+  <a href="#memory-ablation-study-v9-16l">Memory Ablation</a> ·
   <a href="#roadmap">Roadmap</a> ·
   <a href="#citation">Citation</a>
 </p>
@@ -48,6 +49,7 @@
 | **Deep-Loop Stability (`40L`)** | **−45.38 PPL on GSM8K** | `32L/40L` collapse eliminated via `TBPTT=3` + `10×` contraction cap + `LR_MULT=0.08` |
 | **Best Perplexity (`16L`)** | **4.14 Code / 7.55 Math** | All-time bests at `70.82B` across WikiText-2 (`31.42`), GSM8K (`7.55`), HumanEval (`4.14`), LAMBADA (`22.54`) |
 | **Inference Speed (`RTX PRO 6000`)** | **56.9 / 29.6 / 20.1 tok/s** | Native BF16 (`23.24 GB` VRAM) at `8L / 16L / 24L` |
+| **Memory Ablation (`v9`, `16L`)** | **−45.7% WT2 / −37.5% Code** | `Engram (1.5B)` + `UltraMemV2 (10.0B)` additive & specialized (`+5.97` super-additive ARC-C) |
 
 - **Decoupled Memory & Reasoning:** Splits factual storage across a **1.50B Engram** static local $N$-gram lookup table (`11.72M × 128`) and a **10.00B UltraMemV2** dynamic semantic product-key memory (`19.53M × 512`) queried via Tucker-Decomposed Query-Key Retrieval (**TDQKR**) with auxiliary-loss-free bias balancing.
 - **Exact Orthogonal Memory Injection (`OrthoInj + ZOH`):** Closed-form orthogonal component replacement ($y = u + (1 - p)q$, with $y - q \perp q$ as $\varepsilon \to 0$) prevents constructive interference across recurrent loop iterations, backed by a 1,024-CTA fused analytical backward kernel (`< 6.4 ms`).
@@ -199,6 +201,50 @@ At `41.81B` tokens (`TBPTT = 2`), unseen `32L` and `40L` extrapolation collapsed
 
 ---
 
+## Memory Ablation Study (`v9`, `16L`)
+
+To verify that the `111M` looped dense core is not running alone while the `11.5B` sparse tables sit idle, we ran a 4-way memory ablation (`v9`, `642.1s` / ~10.7 min). Startup logit checks confirmed both memory toggles fired cleanly (`max|full - engram_only| = 8.64`, `max|engram_only - no_memory| = 8.00`, `max|full - no_memory| = 9.11`).
+
+**Verdict:** The `111M` core is heavily dependent on both memory tables, and **Engram (`1.5B`)** + **UltraMemV2 (`10.0B`)** combine additively—and on ARC-Challenge, **super-additively**—with clear functional specialization.
+
+![4-Way Memory Ablation Perplexity at 16L](assets/fig8_memory_ablation_ppl.png)
+
+### 1. Perplexity & BPB at `16L` (Identical `stride=512` Evaluator)
+
+| Dataset (`16L`) | Pure `111M` Core | UltraMem Only | Engram Only | **Full (`Eng + UM`)** | Total Gain |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **WikiText-2 PPL** | `41.15` (`1.3252`) | `33.95` (`1.2566`) | `26.46` (`1.1678`) | **`22.34`** (`1.1075`) | **`−45.7%`** |
+| **GSM8K PPL** | `8.17` (`1.0626`) | `7.41` (`1.0132`) | `6.86` (`0.9738`) | **`6.40`** (`0.9387`) | **`−21.7%`** |
+| **HumanEval Code** | `6.66` (`0.8424`) | `5.16` (`0.7287`) | `5.42` (`0.7511`) | **`4.16`** (`0.6328`) | **`−37.5%`** |
+
+*(Pure `111M` core across depths: WikiText-2 `8L 41.80 → 16L 41.15 → 24L 49.06`; GSM8K `8.39 → 8.17 → 11.25`; HumanEval `6.83 → 6.66 → 7.75`—the looped core still benefits from `16L` even with zero memory, though it degrades faster at `24L` without the tables.)*
+
+### 2. Full-Split Zero-Shot Benchmarks at `16L` (`39,160` Questions)
+
+| Benchmark (`16L`) | Pure `111M` Core | UltraMem Only | Engram Only | **Full (`Eng + UM`)** | Δ (`Core → Full`) |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **ARC-Easy** (`acc / norm`) | `46.13 / 41.96` | `50.21 / 46.13` | `52.61 / 47.81` | **`55.98 / 51.89`** | **`+9.93` (`norm`)** |
+| **ARC-Challenge** (`acc / norm`) | `20.22 / 21.93` | `22.44 / 24.57` | `20.99 / 24.32` | **`24.74 / 27.90`** | **`+5.97` (`norm`)** |
+| **PIQA** (`acc / norm`) | `57.40 / 56.47` | `59.41 / 57.89` | `61.48 / 58.92` | **`63.00 / 60.34`** | **`+3.87` (`norm`)** |
+| **HellaSwag** (`acc / norm`) | `27.89 / 29.66` | `28.75 / 31.12` | `28.66 / 30.69` | **`29.67 / 32.67`** | **`+3.01` (`norm`)** |
+| **WinoGrande** (`acc`) | `52.41` | `51.62` | `50.28` | `48.86` | `−3.55` *(near chance)* |
+| **BoolQ** (`acc`) | `61.44` | `57.00` | `60.64` | `56.27` | `−5.17` *(yes/no prior)* |
+| **MMLU** (`acc`) | `22.88` | `23.51` | `23.57` | **`24.65`** | **`+1.77`** |
+| **LAMBADA** (`acc / PPL`) | `16.57%` (`54.48`) | `18.18%` (`38.59`) | `19.54%` (`33.33`) | **`21.52%`** (`22.54`) | **`+4.95 / −58.6%` PPL** |
+| **8-Task Std / Chance-Adj** | `37.91 / 9.89` | `38.75 / 10.62` | `39.47 / 11.80` | **`40.51 / 12.74`** | **`+2.60 / +2.85`** |
+| **6-Task Open-LLM Avg** | `43.98` | `44.72` | `45.44` | **`46.32`** | **`+2.34`** |
+
+![Functional Specialization: Engram vs. UltraMemV2](assets/fig9_memory_specialization.png)
+
+### 3. Clear Division of Labor Between Engram & UltraMemV2
+
+- **Engram (`1.5B`) dominates local $N$-gram fluency and lexical recall:** Larger solo gains on WikiText-2 (`−14.69` vs. `−7.20`), LAMBADA (`+2.97` vs. `+1.61`), ARC-Easy (`+5.85` vs. `+4.17`), and PIQA (`+2.45` vs. `+1.42`).
+- **UltraMemV2 (`10.0B`) dominates deeper semantic, factual, and code retrieval:** Outperforms Engram solo on HumanEval Code PPL (`5.16` vs. `5.42`), ARC-Challenge (`24.57` vs. `24.32`), and HellaSwag (`31.12` vs. `30.69`).
+- **Factual knowledge lives in UltraMemV2 (`16L`, `rep=1.15`):** On *"The theory of general relativity ... describes gravity as"*, both **Full** and **UltraMem Only** recall *"the curvature of spacetime"*, whereas **Engram Only** and **Pure `111M` Core** both lose the fact and hallucinate *"a force that causes the universe to be constantly changing / in motion"*.
+- **Code needs both tables together:** Only **Full (`Eng + UM`)** writes a valid `binary_search`; turning off either Engram (`return -1` loop) or UltraMem (`if arr == target: return -1 else: return arr[0] + 1`) breaks it completely.
+
+---
+
 ## Repository Structure & Compiling the Paper
 
 ```text
@@ -213,7 +259,9 @@ CORTEX-OSS-FLASH-1.0/
 │   ├── fig4_hw_speedup.png
 │   ├── fig5_val_curve.png
 │   ├── fig6_depth_scaling.png
-│   └── fig7_deep_loop_stability.png
+│   ├── fig7_deep_loop_stability.png
+│   ├── fig8_memory_ablation_ppl.png
+│   └── fig9_memory_specialization.png
 ├── paper/
 │   ├── cortex_oss_flash_1_0.pdf           # Compiled 16-page technical report (Dec 11, 2026)
 │   ├── cortex_oss_flash_1_0.tex           # Self-contained pure-TikZ/PGFPlots LaTeX source
@@ -239,6 +287,7 @@ lualatex -interaction=nonstopmode cortex_oss_flash_1_0.tex
 
 - [x] **Architecture & Kernels (`v1 → v4` + MI300X):** Dual-axis Engram (`1.50B`) + UltraMemV2 (`10.00B`), `496.6k tok/s` (`504.3k` peak) on `1× NVIDIA B300`, and `188k tok/s` (`2.6×` ROCm lift) on `1× AMD MI300X`.
 - [x] **Stage 1 Through `70.82B` Tokens (`Step 270,153`):** Solved `32L/40L` unseen-loop drift (`TBPTT=3` + `10×` contraction cap + `LR_MULT=0.08`) and published full `39,160`-question zero-shot + GSM8K `v5/v6` evaluations.
+- [x] **4-Way Memory Ablation (`v9`, `16L`):** Verified additive & super-additive (`ARC-C +5.97`) synergy and clear lexical (`Engram`) vs. factual/code (`UltraMemV2`) specialization across `39,160` zero-shot questions.
 - [ ] **Diagnostic WSD Cooldown Branch (`~4B` tokens):** Decay `LR 0.08 → 0.005` on a high-quality math/code/textbook mix to measure true post-annealing MCQ & reasoning lift before committing `130B` more Stage 1 tokens.
 - [ ] **Stage 2 Context Extension (`4K`, `SWA=1024`) & CoT SFT / Verifiable RL:** Extend context, concentrate Indic data on Hindi/Hinglish, and train `Cortex-OSS-Flash-1.0-Instruct` + Sparse Memory Finetuning (SMF) continual-learning benchmarks.
 - [ ] **Cortex v2 Exploration:** Evaluate a wider active core (`~300M–500M` active) paired with `3B–6B` sparse memory and contractive depth-attention carryover.
